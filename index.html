@@ -713,6 +713,7 @@ $('imp').onchange=e=>{
 /* AUTH */
 async function begin(sess){
  uid=sess.user.id;
+ startMt5GoalSync();
  if(!$('mt5').classList.contains('hide'))refreshMt5(0);
  try{await refresh()}catch(x){alert('Load failed: '+x.message)}
  if(S.start===null)$('dSet').showModal();
@@ -757,6 +758,7 @@ $('cSave').onclick=()=>{
  $('dCfg').close();init();
 };
 $('outBtn').onclick=async()=>{
+ stopMt5GoalSync();
  if(sb)await sb.auth.signOut();
  uid=null;resetMt5();
  S={start:null,goal:null,trades:[]};render();$('dAuth').showModal();
@@ -767,9 +769,45 @@ $('outBtn').onclick=async()=>{
 let mt5Request=0, mt5PageIndex=0, mt5Total=0, mt5Cur='';
 const MT5_PAGE_SIZE=10;
 let mt5Raw=[],mt5Grouped=true,mt5CurrentBalance=null,mt5GoalDeposit=0,mt5GoalNet=0;
+let mt5Target=0,mt5GoalChannel=null,mt5GoalVersion=0,mt5GoalReady=false,mt5GoalBusy=false;
 function mt5GoalKey(){return 'fxjournal.mt5.goal.'+uid}
+function stopMt5GoalSync(){
+ mt5GoalVersion++;mt5Target=0;mt5GoalReady=false;mt5GoalBusy=false;
+ if(mt5GoalChannel&&sb)sb.removeChannel(mt5GoalChannel);mt5GoalChannel=null;
+ $('mt5GoalEdit').disabled=true;
+}
+async function loadMt5Goal(migrate=false){
+ if(!uid||!sb||mt5GoalBusy)return;
+ const owner=uid,version=++mt5GoalVersion;
+ try{
+  let {data,error}=await sb.from('mt5_target_goals').select('target_amount').eq('user_id',owner).maybeSingle();
+  if(error)throw error;
+  if(uid!==owner||version!==mt5GoalVersion)return;
+  if(!data&&migrate){
+   let old=0;try{old=Number(localStorage.getItem(mt5GoalKey()))||0}catch(e){}
+   if(old>0&&Number.isFinite(old)){
+    const r=await sb.from('mt5_target_goals').upsert({user_id:owner,target_amount:old,updated_at:new Date().toISOString()},{onConflict:'user_id',ignoreDuplicates:true});
+    if(r.error)throw r.error;
+    if(uid!==owner||version!==mt5GoalVersion)return;
+    const next=await sb.from('mt5_target_goals').select('target_amount').eq('user_id',owner).maybeSingle();if(next.error)throw next.error;data=next.data;
+   }
+  }
+  if(uid!==owner||version!==mt5GoalVersion)return;
+  mt5Target=Number(data?.target_amount)||0;mt5GoalReady=true;$('mt5GoalEdit').disabled=false;
+  try{localStorage.removeItem(mt5GoalKey())}catch(e){}renderMt5Goal();
+ }catch(e){if(uid===owner&&version===mt5GoalVersion){console.warn('Target sync failed',e);$('mt5GoalHint').textContent='Target sync failed. Refresh to retry.';}}
+}
+function startMt5GoalSync(){
+ stopMt5GoalSync();const owner=uid;
+ mt5GoalChannel=sb.channel('mt5-goal-'+owner).on('postgres_changes',{event:'*',schema:'public',table:'mt5_target_goals',filter:'user_id=eq.'+owner},()=>{if(uid===owner)loadMt5Goal()}).subscribe(status=>{if(status==='SUBSCRIBED'&&uid===owner)loadMt5Goal(true)});
+ loadMt5Goal(true);
+}
+window.addEventListener('focus',()=>loadMt5Goal(!mt5GoalReady));
+setInterval(()=>{if(uid&&!document.hidden)loadMt5Goal(!mt5GoalReady)},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadMt5Goal()});
+
 function renderMt5Goal(){
- let target=0;try{if(uid)target=Number(localStorage.getItem(mt5GoalKey()))||0}catch(e){}
+ const target=mt5Target;
  const valid=target>0&&Number.isFinite(target), pct=valid&&mt5CurrentBalance!=null?100*Number(mt5CurrentBalance)/target:0;
  $('mt5Goal').textContent=valid&&mt5CurrentBalance!=null?mt5Amount(mt5CurrentBalance)+' / '+mt5Amount(target):valid?mt5Amount(target):'—';
  $('mt5GoalProgress').value=Math.max(0,Math.min(100,pct));
@@ -777,7 +815,18 @@ function renderMt5Goal(){
  $('mt5GoalHint').style.color=mt5GoalNet<0?'#f0a495':mt5GoalNet>0?'#9fd8ac':'';
  $('mt5GoalProgress').style.accentColor=mt5GoalNet<0?'#dc2626':'#16a34a';
 }
-$('mt5GoalEdit').onclick=()=>{if(!uid)return;try{const old=localStorage.getItem(mt5GoalKey())||'';const raw=prompt('Enter target MT5 balance (0 to clear)',old);if(raw===null)return;const n=Number(raw);if(!raw.trim()||!Number.isFinite(n)||n<0){alert('Enter a valid non-negative amount.');return}if(n===0)localStorage.removeItem(mt5GoalKey());else localStorage.setItem(mt5GoalKey(),String(n));renderMt5Goal()}catch(e){alert('Unable to save target on this device.')}};
+$('mt5GoalEdit').onclick=async()=>{
+ if(!uid||!mt5GoalReady||mt5GoalBusy)return;
+ const raw=prompt('Enter target MT5 balance (0 to clear)',mt5Target||'');if(raw===null)return;
+ const n=Number(raw);if(!raw.trim()||!Number.isFinite(n)||n<0||(n>0&&n<0.01)||n>=1e16){alert('Enter a valid non-negative amount.');return}
+ const owner=uid;mt5GoalBusy=true;mt5GoalVersion++;$('mt5GoalEdit').disabled=true;
+ try{
+  const r=n===0?await sb.from('mt5_target_goals').delete().eq('user_id',owner):await sb.from('mt5_target_goals').upsert({user_id:owner,target_amount:n,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(r.error)throw r.error;
+  if(uid===owner){mt5Target=n;renderMt5Goal()}
+ }catch(e){if(uid===owner)alert('Unable to save target: '+e.message)}
+ finally{if(uid===owner){mt5GoalBusy=false;$('mt5GoalEdit').disabled=false;loadMt5Goal()}}
+};
 const mt5Num=v=>Number(v)||0;
 const mt5DealNet=d=>['profit','commission','swap','fee'].reduce((n,k)=>n+mt5Num(d[k]),0);
 const mt5Deposit=d=>d.deal_type==='DEAL_TYPE_BALANCE';
@@ -832,6 +881,7 @@ function resetMt5(){
 }
 async function refreshMt5(page=0){
  if(!sb||!uid)return;
+ loadMt5Goal(!mt5GoalReady);
  const request=++mt5Request,owner=uid;
  $('mt5Refresh').disabled=true;$('mt5Status').textContent='Loading MT5 history…';
  $('mt5Prev').disabled=true;$('mt5Next').disabled=true;
