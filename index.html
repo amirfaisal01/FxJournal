@@ -113,7 +113,10 @@ section{margin-top:18px}.card{min-width:0}.grid>*{min-width:0}
 .mt5-cards .big{font-family:Inter,sans-serif;font-size:clamp(18px,2vw,26px);font-weight:600;letter-spacing:-.6px;margin:9px 0}
 .mt5-cards .hero{background:linear-gradient(145deg,#201a16,#493323);box-shadow:0 8px 20px #34231420}
 #mt5GoalProgress{height:7px;appearance:none;border:0;border-radius:20px;overflow:hidden;background:#ffffff24;accent-color:#c9a77c}
-#mt5GoalProgress::-webkit-progress-bar{background:#ffffff24}
+#mt5GoalProgress::-webkit-progress-bar{background:#ffffff24;border-radius:20px}
+#mt5GoalProgress::-webkit-progress-value{background:var(--goal-color,#c9a77c);border-radius:20px}
+#mt5GoalProgress::-moz-progress-bar{background:var(--goal-color,#c9a77c);border-radius:20px}
+#mt5GoalProgress{height:9px;accent-color:var(--goal-color,#c9a77c)}
 #mt5 .metric{align-items:center;gap:14px}#mt5PageNet{white-space:nowrap;font-variant-numeric:tabular-nums}
 #mt5 table{margin-top:12px}#mt5 tbody tr:hover{background:#fcfaf6}
 .btn:focus-visible,nav button:focus-visible{outline:2px solid var(--wood);outline-offset:3px}
@@ -179,12 +182,20 @@ body.period-pending #mt5 .scroll,body.period-pending #performance> :not(.panel-h
 #psychology .card{min-width:0}#psychology .psych-grid{margin:14px 0;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 @media(max-width:850px){#psychology .psych-grid{grid-template-columns:minmax(0,1fr)}}
 .psych-row{display:grid;grid-template-columns:minmax(120px,1.6fr) minmax(55px,.65fr) minmax(56px,.7fr) minmax(90px,1fr);gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.psych-row>*{overflow-wrap:anywhere;min-width:0}.psych-row>:first-child{word-break:normal;hyphens:none}.psych-row>:not(:first-child){text-align:right}.psych-row.head{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
-.psych-insight{border-left:3px solid var(--wood);padding:8px 12px;margin:10px 0;background:var(--soft);border-radius:0 8px 8px 0}.psych-insight p{margin:4px 0}
+.psych-insight{border-left:3px solid var(--wood);padding:8px 12px;margin:10px 0;background:var(--soft);border-radius:0 8px 8px 0}.psych-insight p{margin:4px 0}.psych-local-insights:not(:empty){margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.psych-local-insights h3{font-size:14px;color:var(--wood);margin:0 0 8px}
 .psych-tags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.psych-tags label{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink);margin:0}.psych-tags input{width:auto;flex:none;accent-color:var(--wood)}
 .psych-section{padding:13px 0;border-top:1px solid var(--line);margin-top:10px}.psych-section h3{font-size:14px;margin:0 0 8px;color:var(--wood)}.psych-shot{padding:10px 0;border-bottom:1px solid var(--line)}.psych-shot .actions{margin-top:7px}.psych-shot input{font-size:12px}.psych-shot img{width:100%;max-height:260px;object-fit:contain;display:block;margin-top:10px;border-radius:8px}.psych-shot img.hide{display:none}
 body.period-pending #psychology> :not(.panel-head){visibility:hidden}
 @media(min-width:601px) and (max-width:850px){nav button{flex-direction:column;gap:4px;font-size:11px;min-width:0;overflow-wrap:anywhere}}
 @media(max-width:600px){nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}nav button{min-height:43px;font-size:10px;gap:2px}.wrap{padding-bottom:calc(125px + env(safe-area-inset-bottom))}.psych-row{gap:5px;font-size:11px;grid-template-columns:minmax(0,1.25fr) 40px 55px minmax(72px,1fr)}.psych-row.head{font-size:9px}.psych-tags{gap:5px}.psych-tags label{padding:8px 5px}.psych-shot .actions button{flex:1}}
+
+.streak-recent{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}.streak-recent span{padding:5px 8px;border-radius:5px;background:var(--line);font-weight:700;font-size:12px}.heat-scroll{overflow-x:auto}.heat-table{width:100%;min-width:460px;border-collapse:separate;border-spacing:4px;table-layout:fixed}.heat-table th{font-size:11px;text-align:center}.heat-table td{padding:0;text-align:center}.heat-cell{width:100%;min-height:42px;border:1px solid var(--line);border-radius:5px;color:inherit;font-size:11px;cursor:pointer;padding:4px 1px}.heat-cell:focus-visible{outline:2px solid #a8794a}.heat-cell.empty-cell{opacity:.5;background:transparent}.heat-cell.gain-cell{background:rgba(46,150,85,var(--strength))}.heat-cell.loss-cell{background:rgba(190,55,55,var(--strength))}.heat-cell.flat-cell{background:rgba(140,130,110,.18)}
+
+.account-switcher .date-filter{border-top:1px solid #e8e2d9;padding-top:16px;margin-bottom:0}.session-hours{font-size:12px;color:#a8794a;margin:4px 0}.goal-detail{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff20;font-size:12px}.goal-detail b{text-align:right;color:#fff}.growth-wrap{position:relative}#growthTooltip{position:absolute;pointer-events:none;background:#30251c;color:#fff;padding:9px 12px;border-radius:8px;font-size:12px;box-shadow:0 3px 12px #0003;z-index:2;white-space:nowrap}#growthTooltip b{display:block;margin-top:4px;color:#efd4aa}#growthChart{cursor:crosshair;touch-action:pan-y}
+
+.v4scroll{overflow-x:auto}.v4table{width:100%;border-collapse:collapse;font-size:13px}.v4table th,.v4table td{padding:10px 8px;text-align:left;border-bottom:1px solid #b69a782b;white-space:nowrap}.v4table th{font-size:11px;text-transform:uppercase;opacity:.75}.v4table td:last-child,.v4table th:last-child{text-align:right}
+
+.streak-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 20px}.streak-tile{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(160,125,83,.06);display:flex;flex-direction:column;gap:7px;min-width:0}.streak-tile.win{background:rgba(46,150,85,.09);border-color:rgba(46,150,85,.22)}.streak-tile.loss{background:rgba(190,55,55,.08);border-color:rgba(190,55,55,.22)}.streak-wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}.streak-label{font-size:12px;line-height:1.4;opacity:.8}.streak-value{font-size:25px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}.streak-tile.win .streak-value{color:#27834c}.streak-tile.loss .streak-value{color:#b4473e}.streak-heading{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;gap:8px}.streak-heading small{font-weight:400;opacity:.7}.streak-recent{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:10px 0 12px}.streak-recent span{padding:8px 0;text-align:center;border-radius:7px;font-size:11px}.streak-recent span.win{background:#dceee1;color:#226d40}.streak-recent span.loss{background:#f4dedb;color:#a33d34}.streak-recent span.neutral{background:var(--line);color:inherit}@media(max-width:420px){.streak-tile{padding:10px}.streak-value{font-size:21px}.streak-recent{gap:3px}}
 </style>
 </head>
 <body>
@@ -200,13 +211,12 @@ body.period-pending #psychology> :not(.panel-head){visibility:hidden}
 <section class="card account-switcher">
  <div class="account-selector"><div><label for="accountSelect">MT5 trading account</label><select id="accountSelect"><option value="">Waiting for first sync</option></select></div>
  <button type="button" class="btn ghost" id="accountsRefresh">Refresh accounts</button></div><p class="hint" id="accountsStatus" role="status">Sync any MT5 account using your existing token.</p>
-</section>
-<section class="card date-filter" aria-label="Global date range">
+<div class="date-filter" aria-label="Global date range">
  <div class="date-filter-head"><div><label for="rangePreset">Date Range</label><select id="rangePreset"><option value="all">All Time</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This Week</option><option value="lastweek">Last Week</option><option value="month">This Month</option><option value="lastmonth">Last Month</option><option value="year">This Year</option><option value="custom">Custom Date Range</option></select></div><div class="date-actions"><button type="button" class="btn ghost" id="rangeReset">Reset</button><button type="button" class="btn wood" id="rangeApply">Apply</button></div></div>
  <div class="date-inputs hide" id="rangeCustom"><div><label for="rangeFrom">From Date</label><input type="date" id="rangeFrom"></div><div><label for="rangeTo">To Date (inclusive)</label><input type="date" id="rangeTo"></div></div>
  <p class="hint" id="rangeStatus" role="status" aria-live="polite">All Time · MT5 broker dates</p>
  <p class="hint">Filters history, analytics and Trading Net. Balance, lifetime deposits and target progress stay unchanged.</p>
-</section>
+</div></section>
 <div id="allAccountsPanel" class="hide v2panel">
  <div class="panel-head"><h2>All Accounts</h2><button class="btn wood" id="allSetup">Sync Setup</button></div>
  <p class="hint">Period withdrawals and trading net; balance and deposits are lifetime. Totals separated by account currency; no automatic FX conversion or combining cent and standard accounts. Balance snapshots may have different sync times. Select an account for detailed analytics, goals and reviews.</p>
@@ -257,25 +267,27 @@ body.period-pending #psychology> :not(.panel-head){visibility:hidden}
  <div class="panel-head"><h2>Performance</h2><span class="hint">Grouped closed trades · Selected period</span></div>
  <div id="perfCards" class="grid g4 v2stats"></div>
  <div class="grid g2"><section class="card"><h2>Win / Loss</h2><div id="winChart"></div></section><section class="card"><h2>Trade statistics</h2><div id="perfStats"></div></section></div>
- <section class="card"><h2>Performance by pair</h2><div id="pairs"></div></section>
+ <div class="grid g2"><section class="card"><h2>Trading Streak</h2><div id="streakStats" class="streak-dashboard"></div><div class="streak-heading">Recent results <small>Last 20 groups</small></div><div id="streakRecent" class="streak-recent"></div><p class="hint">Closed groups in chronological order; breakeven breaks a streak. Profitable days count consecutive active trading days (broker date).</p></section><section class="card"><h2>Account Financial Summary</h2><div id="financialStats"></div><p class="hint">Cash flows and trading net follow the date filter. MT5 balance is the latest lifetime snapshot. Simple ROI uses period trading net divided by period deposits; not time-weighted.</p></section></div>
+<section class="card"><h2>Trading Edge</h2><div id="edgeV4"></div></section><section class="card"><h2>Lot Size Analysis</h2><div id="lotV4"></div></section><section class="card"><h2>Holding Duration</h2><div id="holdV4"></div></section><section class="card"><h2>Buy vs Sell</h2><div id="directionV4"></div></section><section class="card"><h2>Layering Analysis</h2><div id="layerV4"></div></section><section class="card"><h2>Trading Intelligence</h2><div id="intelV4"></div></section> <section class="card"><h2>Performance by pair</h2><div id="pairs"></div></section>
  <p class="hint">Net here uses fees recorded on OUT deals, matching History. Entry costs and other balance adjustments are included in Account Growth instead. Groups are estimates, not individual positions.</p>
 </div>
 <div id="growth" class="hide v2panel">
  <div class="panel-head"><h2>Account Growth</h2><span class="hint">Selected period · Reconstructed realized balance, not equity</span></div>
  <div id="growthCards" class="grid g4 v2stats"></div>
- <section class="card"><h2>Balance history</h2><canvas id="growthChart" role="img" aria-label="Reconstructed realized balance history"></canvas><p id="growthCaption" class="hint"></p></section>
- <section class="card"><h2>Cash flow breakdown</h2><div id="growthStats"></div></section>
+ <section class="card"><h2>Balance history</h2><div class="growth-wrap"><canvas id="growthChart" role="img" aria-label="Reconstructed realized balance history"></canvas><div id="growthTooltip" hidden></div></div><p id="growthCaption" class="hint"></p></section>
+<section class="card"><h2>Monthly Consistency</h2><div id="monthV4"></div></section><section class="card"><h2>Rolling Performance</h2><div id="rollingV4"></div></section> <section class="card"><h2>Cash flow breakdown</h2><div id="growthStats"></div></section>
 </div>
 <div id="calendar" class="hide v2panel">
  <div class="panel-head"><h2>Trading Calendar</h2><span class="hint">Broker close date · Grouped net P/L</span></div>
  <section class="card"><div class="calendar-head"><button class="btn ghost sm" id="monthPrev" aria-label="Previous month">‹</button><strong id="monthLabel"></strong><button class="btn ghost sm" id="monthNext" aria-label="Next month">›</button></div><div id="monthNet" class="metric"></div><div class="cal-grid" id="calendarGrid"></div></section>
- <section class="card"><h2 id="dayTitle">Trade details</h2><div id="dayTrades"></div></section>
+<section class="card"><h2>Daily Profit Giveback</h2><div id="giveV4"></div></section> <section class="card"><h2 id="dayTitle">Trade details</h2><div id="dayTrades"></div></section>
 </div>
 <div id="sessions" class="hide v2panel">
  <div class="panel-head"><h2>Trading Sessions</h2><span class="hint">Estimated entry session · Selected closing period</span></div>
  <section class="card"><label for="brokerOffset">Broker server UTC offset (hours)</label><select id="brokerOffsetMode"><option value="auto">JustMarkets Auto (GMT+2 / GMT+3)</option><option value="manual">Manual offset</option></select><input id="brokerOffset" class="hide" type="number" min="-12" max="14" step="0.5" placeholder="Enter offset, e.g. 2"><p class="hint">Auto assumes US daylight saving dates for JustMarkets historical server time. Manual mode uses a fixed offset. Session windows remain fixed in UTC; overlaps are shown separately.</p></section>
  <div id="sessionCards" class="grid g4 v2stats"></div>
- <section class="card"><h2>Session results</h2><div class="hint">Session hours (MYT) — analytics windows</div><div class="metric"><span>Sydney</span><b>6:00 AM – 3:00 PM</b></div><div class="metric"><span>Tokyo</span><b>8:00 AM – 5:00 PM</b></div><div class="metric"><span>London</span><b>4:00 PM – 1:00 AM (+1 day)</b></div><div class="metric"><span>New York</span><b>9:00 PM – 6:00 AM (+1 day)</b></div><p class="hint">Typical seasonal reference (MYT): Sydney 5 AM–2 PM during Australian DST; London 3 PM–12 AM during UK DST; New York 8 PM–5 AM during US DST. Analytics retain the fixed windows above.</p><div id="sessionStats"></div><p class="hint">Based on earliest matched IN deal for a group's positions, not exact entry times of every layer. Missing entry records are classified as Unknown. Session hours below use Malaysia time (MYT, UTC+8). These are indicative fixed UTC session windows used by the existing analytics; actual market hours may shift with daylight saving.</p></section>
+ <section class="card"><h2>Session results</h2><div id="sessionStats"></div><p class="hint">Based on earliest matched IN deal for a group's positions, not exact entry times of every layer. Missing entry records are classified as Unknown. Session hours use Malaysia time (MYT, UTC+8). These are indicative fixed UTC session windows used by the existing analytics; actual market hours may shift with daylight saving.</p></section>
+ <section class="card"><h2>Performance by Day &amp; Hour (MYT)</h2><div id="heatmap" class="heat-scroll"></div><div id="heatSummary"></div><p class="hint">Estimated earliest entry in Malaysia time; 4-hour blocks. Net P/L of closed groups in selected period. Blank = no groups; missing entries excluded. Tap or hover a cell for details.</p><p id="heatDetail" class="hint" aria-live="polite"></p></section>
 </div>
 <div id="converter" class="hide v2panel">
  <div class="panel-head"><h2>Currency Converter</h2><span class="hint">USD / MYR</span></div>
@@ -287,14 +299,14 @@ body.period-pending #psychology> :not(.panel-head){visibility:hidden}
  <div class="panel-head"><h2>Trading Psychology</h2><span class="hint">Selected account · Selected date range</span></div>
  <p class="hint" id="psychStatus" role="status"></p>
  <div id="psychCards" class="grid g4 v2stats"></div>
- <section class="card"><h2>Psychology Insights</h2><div id="psychInsights"></div><p class="hint">Rule-based observations from reviewed groups only. Observations appear from the first review. Small samples are preliminary; association is not causation.</p></section>
+ <section class="card"><h2>Overall Reviewed Performance</h2><div id="psychInsights"></div><p class="hint">Rule-based observations from reviewed groups only. Observations appear from the first review. Small samples are preliminary; association is not causation.</p></section>
  <div class="grid g2 psych-grid">
-  <section class="card"><h2>Performance by Emotion</h2><div id="psychEmotion"></div></section>
-  <section class="card"><h2>Performance by Strategy</h2><div id="psychStrategy"></div></section>
-  <section class="card"><h2>Trading Mistakes</h2><div id="psychMistakes"></div><p class="hint">A group may have several mistakes. Net P/L is associated with each tag; do not add the tag totals.</p></section>
-  <section class="card"><h2>Trading Plan Adherence</h2><div id="psychPlan"></div><h2 style="margin-top:16px">Discipline Score</h2><div id="psychDiscipline"></div></section>
+  <section class="card"><h2>Performance by Emotion</h2><div id="psychEmotion"></div><div id="psychEmotionInsights" class="psych-local-insights"></div></section>
+  <section class="card"><h2>Performance by Strategy</h2><div id="psychStrategy"></div><div id="psychStrategyInsights" class="psych-local-insights"></div></section>
+  <section class="card"><h2>Trading Mistakes</h2><div id="psychMistakes"></div><div id="psychMistakesInsights" class="psych-local-insights"></div><p class="hint">A group may have several mistakes. Net P/L is associated with each tag; do not add the tag totals.</p></section>
+  <section class="card"><h2>Trading Plan Adherence</h2><div id="psychPlan"></div><div id="psychPlanInsights" class="psych-local-insights"></div><h2 style="margin-top:16px">Discipline Score</h2><div id="psychDiscipline"></div><div id="psychDisciplineInsights" class="psych-local-insights"></div></section>
  </div>
- <section class="card"><h2>Review trades</h2><div class="actions"><button type="button" class="btn ghost sm" id="psychAll">All groups</button><button type="button" class="btn ghost sm" id="psychUnreviewed">Unreviewed</button><button type="button" class="btn ghost sm" id="psychReviewed">Reviewed</button></div><div id="psychReviewList"></div><div class="mt5-footer"><span id="psychPage" class="hint"></span><div class="actions"><button type="button" class="btn ghost sm" id="psychPrev">Previous</button><button type="button" class="btn ghost sm" id="psychNext">Next</button></div></div><p class="hint">Analytics count each grouped OUT trade once, using its first saved review in ticket order within the group. Existing 60-second layer grouping remains an estimate. Net is OUT deal costs only, excluding entry-only costs and deposits.</p></section>
+<section class="card"><h2>Post-Loss Performance</h2><div id="postV4"></div></section><section class="card"><h2>Overtrading Analysis</h2><div id="overV4"></div></section> <section class="card"><h2>Review trades</h2><div class="actions"><button type="button" class="btn ghost sm" id="psychAll">All groups</button><button type="button" class="btn ghost sm" id="psychUnreviewed">Unreviewed</button><button type="button" class="btn ghost sm" id="psychReviewed">Reviewed</button></div><div id="psychReviewList"></div><div class="mt5-footer"><span id="psychPage" class="hint"></span><div class="actions"><button type="button" class="btn ghost sm" id="psychPrev">Previous</button><button type="button" class="btn ghost sm" id="psychNext">Next</button></div></div><p class="hint">Analytics count each grouped OUT trade once, using its first saved review in ticket order within the group. Existing 60-second layer grouping remains an estimate. Net is OUT deal costs only, excluding entry-only costs and deposits.</p></section>
 </div>
 </div>
 
@@ -510,9 +522,14 @@ function renderMt5Goal(){
  const valid=target>0&&Number.isFinite(target), pct=valid&&mt5CurrentBalance!=null?100*Number(mt5CurrentBalance)/target:0;
  $('mt5Goal').textContent=valid&&mt5CurrentBalance!=null?mt5Amount(mt5CurrentBalance)+' / '+mt5Amount(target):valid?mt5Amount(target):'—';
  $('mt5GoalProgress').value=Math.max(0,Math.min(100,pct));
- $('mt5GoalHint').textContent=mt5CurrentBalance==null?'Awaiting history sync':(mt5GoalNet>0?'+':'')+mt5Amount(mt5GoalNet)+(mt5GoalDeposit>0?' ('+(100*mt5GoalNet/mt5GoalDeposit).toFixed(2)+'%)':'')+(valid?' | '+pct.toFixed(2)+'% achieved | '+mt5Amount(Math.max(0,target-mt5CurrentBalance))+' remaining':' | Set a balance target');
- $('mt5GoalHint').style.color=mt5GoalNet<0?'#f0a495':mt5GoalNet>0?'#9fd8ac':'';
- $('mt5GoalProgress').style.accentColor=mt5GoalNet<0?'#dc2626':'#16a34a';
+ const hint=$('mt5GoalHint');hint.replaceChildren();hint.style.color='';
+ if(mt5CurrentBalance==null)hint.textContent='Awaiting history sync';else{
+ const add=(label,value,color)=>{const row=el('div',null,'goal-detail');const v=el('b',value);if(color)v.style.color=color;row.append(el('span',label),v);hint.append(row)};
+ add('Net P/L',(mt5GoalNet>0?'+':'')+mt5Amount(mt5GoalNet)+(mt5GoalDeposit>0?' ('+(100*mt5GoalNet/mt5GoalDeposit).toFixed(2)+'%)':''),mt5GoalNet<0?'#f0a495':mt5GoalNet>0?'#9fd8ac':'#e9d1a8');
+ if(valid){add('Target achieved',pct.toFixed(2)+'%',mt5GoalNet<0?'#f0a495':mt5GoalNet>0?'#9fd8ac':'#e9d1a8');add('Remaining',mt5Amount(Math.max(0,target-mt5CurrentBalance)));}else hint.append(el('div','Set a balance target'));
+ }
+ const goalColor=mt5CurrentBalance==null||mt5GoalNet===0?'#c9a77c':mt5GoalNet<0?'#ef7777':'#55b87a';
+ $('mt5GoalProgress').style.setProperty('--goal-color',goalColor);
 }
 $('mt5GoalEdit').onclick=async()=>{
  if(!uid||!mt5GoalReady||mt5GoalBusy)return;
@@ -761,7 +778,20 @@ function el(tag,txt,cl){const n=document.createElement(tag);if(txt!=null)n.textC
 function metric(parent,label,value,color=''){const r=el('div',null,'metric');r.append(el('span',label),el('b',value,color));parent.append(r)}
 function statCards(id,items){const parent=$(id);parent.replaceChildren();for(const [label,value,hint,color] of items){const c=el('div',null,'card');c.append(el('div',label,'lbl'),el('div',value,'big '+(color||'')));if(hint)c.append(el('div',hint,'hint'));parent.append(c)}}
 function pct(n){return n==null?'—':n.toFixed(1)+'%'}
+function streakData(groups){
+ const ordered=[...groups].sort((a,b)=>Number(a.time_msc)-Number(b.time_msc));let win=0,loss=0,maxWin=0,maxLoss=0;const days=new Map();
+ for(const g of ordered){if(g.net>eps){win++;loss=0}else if(g.net< -eps){loss++;win=0}else{win=loss=0}maxWin=Math.max(maxWin,win);maxLoss=Math.max(maxLoss,loss);const day=brokerDay(g);if(day)days.set(day,(days.get(day)||0)+g.net)}
+ let daily=0,maxDaily=0;for(const [,net] of [...days].sort((a,b)=>a[0].localeCompare(b[0]))){daily=net>eps?daily+1:0;maxDaily=Math.max(maxDaily,daily)}return {win,loss,maxWin,maxLoss,daily,maxDaily,ordered};
+}
+function renderExtraPerformance(groups){
+ const st=streakData(groups),r=$('streakStats');r.replaceChildren();
+ const tile=(label,value,tone='',wide=false)=>{const t=el('div',null,'streak-tile '+tone+(wide?' streak-wide':''));t.append(el('span',label,'streak-label'),el('strong',value,'streak-value'));r.append(t)};
+ tile('Longest win streak',String(st.maxWin),'win');tile('Longest loss streak',String(st.maxLoss),'loss');tile('Current streak',st.win?st.win+(st.win===1?' Win':' Wins'):st.loss?st.loss+(st.loss===1?' Loss':' Losses'):'No active streak',st.win?'win':st.loss?'loss':'neutral',true);tile('Longest profitable-day streak',st.maxDaily+(st.maxDaily===1?' day':' days'));tile('Current profitable-day streak',st.daily+(st.daily===1?' day':' days'));
+ const recent=$('streakRecent');recent.replaceChildren();for(const g of st.ordered.slice(-20)){const n=el('span',g.net>eps?'W':g.net< -eps?'L':'BE',g.net>eps?'win':g.net< -eps?'loss':'neutral');n.title=mt5Amount(g.net);n.setAttribute('aria-label',n.textContent+' '+n.title);recent.append(n)}
+ const f=$('financialStats'),g=growthData(allDeals,periodOpeningBalance),roi=g.deposits>eps?100*g.tradeNet/g.deposits:null;f.replaceChildren();metric(f,'Period deposits',mt5Amount(g.deposits));metric(f,'Period withdrawals',mt5Amount(g.withdrawals));metric(f,'Lifetime MT5 balance',mt5Amount(syncedAccount?.balance));metric(f,'Period trading net',mt5Amount(g.tradeNet),cls(g.tradeNet));metric(f,'Simple ROI',pct(roi),roi==null?'':cls(roi));
+}
 function renderPerformance(groups){
+ renderExtraPerformance(groups);
  const s=statistics(groups);
  statCards('perfCards',[['Net P/L',mt5Amount(s.net),'OUT deal costs included',cls(s.net)],['Win rate',pct(s.rate),s.wins+' wins · '+s.losses+' losses'],['Closed groups',String(s.count),s.flat+' breakeven'],['Profit factor',s.factor===Infinity?'∞':s.factor==null?'—':s.factor.toFixed(2),'Grouped net wins / losses']]);
  const chart=$('winChart');chart.replaceChildren();
@@ -805,6 +835,7 @@ function renderGrowth(){
 function drawGrowth(points){
  const canvas=$('growthChart'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');if(!c)return;c.scale(dpr,dpr);c.clearRect(0,0,w,h);
+ const tip=$('growthTooltip');tip.hidden=true;canvas.onpointermove=null;canvas.onpointerleave=null;canvas.onpointerdown=null;
  if(points.length<2){c.fillStyle='#7a736b';c.font='13px Inter, sans-serif';c.fillText('No balance history yet',12,30);return}
  let lo=0,hi=0;for(const p of points){lo=Math.min(lo,p.balance);hi=Math.max(hi,p.balance)}if(hi===lo){hi=lo+1}
  const left=76,right=w-12,top=15,bottom=h-26,x=i=>left+(right-left)*i/(points.length-1),y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo);
@@ -812,6 +843,10 @@ function drawGrowth(points){
  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();c.fillText(v.toLocaleString(undefined,{maximumFractionDigits:1,notation:Math.abs(v)>=100000?'compact':'standard'}),3,yy+3)}
  c.strokeStyle='#a8794a';c.lineWidth=2.4;c.beginPath();for(let i=0;i<points.length;i++){const xx=x(i),yy=y(points[i].balance);i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke();
  c.fillText(points[1].date||'Start',left,h-5);c.textAlign='right';c.fillText(points.at(-1).date||'Latest',right,h-5);
+ const base=c.getImageData(0,0,canvas.width,canvas.height);
+ const show=e=>{const rect=canvas.getBoundingClientRect(),px=e.clientX-rect.left;if(px<left||px>right){tip.hidden=true;c.putImageData(base,0,0);return}const i=Math.max(0,Math.min(points.length-1,Math.round((px-left)/(right-left)*(points.length-1)))),p=points[i],xx=x(i),yy=y(p.balance);c.putImageData(base,0,0);c.save();c.strokeStyle='#a8794a';c.lineWidth=1;c.beginPath();c.moveTo(xx,top);c.lineTo(xx,bottom);c.stroke();c.fillStyle='#a8794a';c.beginPath();c.arc(xx,yy,4,0,Math.PI*2);c.fill();c.restore();tip.replaceChildren(el('div',p.date||'Opening balance'),el('b',mt5Amount(p.balance)));tip.hidden=false;tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,xx+10))+'px';tip.style.top=Math.max(0,Math.min(h-tip.offsetHeight,yy-45))+'px';};
+ canvas.onpointermove=show;canvas.onpointerdown=show;canvas.onpointerleave=()=>{tip.hidden=true;c.putImageData(base,0,0)};
+
 }
 function brokerDay(d){const m=String(d.broker_time||'').match(/^(\d{4})[.\/-](\d{2})[.\/-](\d{2})/);return m?m.slice(1).join('-'):''}
 function calendarKey(y,m,d){return String(y).padStart(4,'0')+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
@@ -822,7 +857,7 @@ function renderCalendar(groups){
  const mn=$('monthNet'),net=sum(monthGroups,g=>g.net),wins=sum(monthGroups,g=>Math.max(0,g.net)),losses=sum(monthGroups,g=>Math.min(0,g.net));const signed=n=>(n>0?'+':'')+mt5Amount(n);const totals=el('div');totals.append(el('div','Profit: '+signed(wins),'pos'),el('div','Loss: '+signed(losses),'neg'));const cutoff=calendarKey(y,m,new Date(y,m+1,0).getDate()),overall=sum(groups.filter(g=>{const day=brokerDay(g);return day&&day<=cutoff}),g=>g.net),overallRow=el('div',null,'calendar-overall');overallRow.append(el('div','Total Profit/Loss (cumulative)','hint'),el('b',signed(overall),cls(overall)));overallRow.title='Filtered history through '+cutoff+' (inclusive)';totals.append(overallRow);const netBox=el('div');netBox.append(el('div','Monthly Net P/L','hint'),el('b',signed(net),cls(net)));mn.replaceChildren(totals,netBox);mn.title=monthGroups.length+' closed groups in selected date range';
  const root=$('calendarGrid');root.replaceChildren();for(const d of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])root.append(el('div',d,'cal-label'));
  for(let i=0;i<(new Date(y,m,1).getDay()+6)%7;i++)root.append(el('div'));
- for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const key=calendarKey(y,m,d),gs=dates.get(key)||[],n=sum(gs,g=>g.net),b=el('button',null,'cal-day '+(gs.length?(n>eps?'gain':n< -eps?'loss':''):'')+(key===selectedDay?' active':''));b.type='button';b.disabled=!!activeRange.from&&(key<activeRange.from||key>activeRange.to);b.setAttribute('aria-pressed',String(key===selectedDay));b.setAttribute('aria-label',key+', '+gs.length+' groups, '+mt5Amount(n));b.append(el('strong',String(d)));if(gs.length)b.append(el('small',n.toLocaleString(undefined,{maximumFractionDigits:2}),cls(n)),el('small',gs.length+' trade'+(gs.length===1?'':'s')));b.onclick=()=>{selectedDay=key;renderCalendar(groups)};root.append(b)}
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const key=calendarKey(y,m,d),gs=dates.get(key)||[],n=sum(gs,g=>g.net),b=el('button',null,'cal-day '+(gs.length?(n>eps?'gain':n< -eps?'loss':''):'')+(key===selectedDay?' active':''));b.type='button';b.disabled=!!activeRange.from&&(key<activeRange.from||key>activeRange.to);b.setAttribute('aria-pressed',String(key===selectedDay));b.setAttribute('aria-label',key+', '+gs.length+' groups, '+mt5Amount(n));b.append(el('strong',String(d)));if(gs.length)b.append(el('small',(n<0?'−':n>0?'+':'')+(mt5Amount(0).includes('USD')?'$':'')+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+(mt5Amount(0).includes('USD')?'':' '+mt5Amount(0).replace(/[0-9.,\s]/g,'')),cls(n)),el('small',gs.length+' trade'+(gs.length===1?'':'s')));b.onclick=()=>{selectedDay=key;renderCalendar(groups);v4Render(groups)};root.append(b)}
  $('dayTitle').textContent=selectedDay||'Select a day';const dr=$('dayTrades');dr.replaceChildren();const gs=dates.get(selectedDay)||[];
  for(const g of gs){const row=el('div',null,'trade-review'),left=el('div',g.symbol+' · '+mt5Short(g.deal_type,'DEAL_TYPE_'));left.append(el('div',g.layers+' layer(s) · '+mt5Amount(g.net),'hint'));row.append(left,reviewButton(g));dr.append(row)}
  if(!gs.length)dr.append(el('p','No closed groups on selected date.','hint'));
@@ -852,11 +887,21 @@ function sessionData(groups,deals,offset){
  }
  return buckets;
 }
+function heatmapData(groups,deals,offset){
+ const opening=new Map();for(const d of deals){if(!isTrade(d)||d.entry_type!=='DEAL_ENTRY_IN'||!d.position_id||String(d.position_id)==='0')continue;const k=String(d.position_id),old=opening.get(k);if(!old||Number(d.time_msc)<Number(old.time_msc))opening.set(k,d)}
+ const cells=Array.from({length:7},()=>Array.from({length:6},()=>({count:0,net:0,wins:0})));let unknown=0;
+ for(const g of groups){let first=null,valid=offset!==null;for(const d of g.members||[g]){const e=opening.get(String(d.position_id));if(!e||Number(e.time_msc)>Number(d.time_msc)){valid=false;break}if(!first||Number(e.time_msc)<Number(first.time_msc))first=e}const raw=first?.broker_time,m=String(raw||'').match(/^(\d{4})[.\/-](\d{2})[.\/-](\d{2})[ T](\d{2}):(\d{2})/),o=offset==='auto'?justMarketsOffset(raw):offset;if(!valid||!m||o==null){unknown++;continue}const t=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])+(8-o)*3600000);if(!Number.isFinite(t.getTime())){unknown++;continue}const c=cells[(t.getUTCDay()+6)%7][Math.floor(t.getUTCHours()/4)];c.count++;c.net+=g.net;if(g.net>eps)c.wins++}return {cells,unknown};
+}
+function renderHeatmap(groups,offset){
+ const {cells,unknown}=heatmapData(groups,sessionOpenings,offset),root=$('heatmap'),summary=$('heatSummary'),detail=$('heatDetail'),days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],hours=['12 AM–4 AM','4 AM–8 AM','8 AM–12 PM','12 PM–4 PM','4 PM–8 PM','8 PM–12 AM'];root.replaceChildren();summary.replaceChildren();detail.textContent='Select a cell to view its statistics.';const table=el('table',null,'heat-table'),head=el('tr');head.append(el('th','MYT'));for(const h of hours)head.append(el('th',h));const thead=el('thead');thead.append(head);table.append(thead);const body=el('tbody'),max=Math.max(eps,...cells.flat().map(c=>Math.abs(c.net)));let best=null,worst=null;
+ cells.forEach((row,i)=>{const tr=el('tr');tr.append(el('th',days[i]));row.forEach((c,j)=>{const td=el('td'),b=el('button',c.count?(c.net>0?'+':'')+c.net.toFixed(2):'—','heat-cell '+(!c.count?'empty-cell':c.net>eps?'gain-cell':c.net< -eps?'loss-cell':'flat-cell'));b.type='button';b.style.setProperty('--strength',String(.12+.65*Math.abs(c.net)/max));const label=days[i]+' '+hours[j]+' MYT',desc=label+' · '+c.count+' groups · '+mt5Amount(c.net)+' · '+pct(c.count?100*c.wins/c.count:null)+' WR';b.title=desc;b.setAttribute('aria-label',desc);b.onclick=()=>{detail.textContent=desc};td.append(b);tr.append(td);if(c.count){if(!best||c.net>best.net)best={...c,label};if(!worst||c.net<worst.net)worst={...c,label}}});body.append(tr)});table.append(body);root.append(table);metric(summary,'Highest net block',best?best.label+' · '+mt5Amount(best.net):'—',best?cls(best.net):'');metric(summary,'Lowest net block',worst?worst.label+' · '+mt5Amount(worst.net):'—',worst?cls(worst.net):'');metric(summary,'Unknown entry groups',String(unknown));
+}
 function renderSessions(groups){
  const raw=$('brokerOffset').value,offset=$('brokerOffsetMode').value==='auto'?'auto':raw.trim()===''||!Number.isFinite(Number(raw))||Number(raw)<-12||Number(raw)>14?null:Number(raw);
+ renderHeatmap(groups,offset);
  const buckets=sessionData(groups,sessionOpenings,offset),rows=[...buckets].map(([k,g])=>[k,statistics(g)]),known=rows.filter(([k,s])=>k!=='Unknown'&&s.count),best=[...known].sort((a,b)=>b[1].net-a[1].net)[0],unknown=buckets.get('Unknown').length;
  statCards('sessionCards',[['Best session by net',best?best[0]:'—',best?mt5Amount(best[1].net):'No classified trades'],['Classified groups',String(groups.length-unknown),'Entry session estimates'],['Unknown',String(unknown),offset==null?'Set broker UTC offset':'Missing entry records'],['Total grouped net',mt5Amount(sum(groups,g=>g.net)),'All groups, no double counting']]);
- const r=$('sessionStats');r.replaceChildren();for(const [k,s] of rows){const row=el('div',null,'trade-review'),left=el('div',k);left.append(el('div',s.count+' groups · '+pct(s.rate)+' win rate','hint'));row.append(left,el('b',mt5Amount(s.net),cls(s.net)));r.append(row)}
+ const r=$('sessionStats');r.replaceChildren();for(const [k,s] of rows){const row=el('div',null,'trade-review'),left=el('div',k);const hours={'Sydney':'6:00 AM – 3:00 PM','Tokyo':'8:00 AM – 5:00 PM','London':'4:00 PM – 1:00 AM (+1 day)','New York':'9:00 PM – 6:00 AM (+1 day)','Sydney + Tokyo':'8:00 AM – 3:00 PM','Tokyo + London':'4:00 PM – 5:00 PM','London + New York':'9:00 PM – 1:00 AM (+1 day)'};if(hours[k])left.append(el('div',hours[k]+' MYT','session-hours'));left.append(el('div',s.count+' groups · '+pct(s.rate)+' win rate','hint'));row.append(left,el('b',mt5Amount(s.net),cls(s.net)));r.append(row)}
 }
 let fxAutoRate=null,fxRateDate='',fxFetchedAt=0,fxRequest=0,fxBusy=false,fxError='';
 function fxConvert(amount,rate,from){return from==='USD'?amount*rate:amount/rate}
@@ -891,7 +936,28 @@ $('fxMode').onchange=()=>{renderConverter();if($('fxMode').value==='auto')fetchF
 $('fxRate').oninput=renderConverter;$('fxAmount').oninput=()=>{fxFromNet=false;renderConverter()};$('fxDirection').onchange=renderConverter;
 $('fxRefresh').onclick=fetchFxRate;$('fxSwap').onclick=()=>{$('fxDirection').value=$('fxDirection').value==='USD'?'MYR':'USD';renderConverter()};
 $('fxUseNet').onclick=()=>{const c=String(mt5Cur||'').toUpperCase();if(!periodReady||!syncedAccount||!['USD','MYR'].includes(c))return;fxFromNet=true;fxCalculatedKey=null;$('fxDirection').value=c;$('fxAmount').value=growthData(allDeals).tradeNet.toFixed(2);renderConverter()};
-function renderAnalytics(){const groups=groupTrades();renderPerformance(groups);renderGrowth();renderCalendar(groups);renderSessions(groups);renderConverter();renderPsychology(groups)}
+
+function v4Ordered(gs){return [...gs].sort((a,b)=>Number(a.time_msc)-Number(b.time_msc))}
+function v4Buckets(gs,key){const m=new Map();for(const g of gs){const k=key(g);if(!m.has(k))m.set(k,[]);m.get(k).push(g)}return m}
+function v4Table(id,m,note=''){const r=$(id);r.replaceChildren();const t=el('table',null,'v4table'),h=el('tr');for(const x of ['Category','Groups','WR','Net P/L','Avg / group'])h.append(el('th',x));t.append(h);for(const [k,gs] of m){const a=statistics(gs),tr=el('tr');for(const [v,c] of [[k,''],[String(a.count),''],[pct(a.rate),''],[mt5Amount(a.net),cls(a.net)],[mt5Amount(a.count?a.net/a.count:null),cls(a.net)]])tr.append(el('td',v,c));t.append(tr)}const w=el('div',null,'v4scroll');w.append(t);r.append(w);if(!m.size)r.append(el('p','No data in selected period.','hint'));if(note)r.append(el('p',note,'hint'))}
+function v4Render(gs){
+ const ordered=v4Ordered(gs),a=statistics(gs),edge=$('edgeV4');edge.replaceChildren();const payoff=a.avgWin!=null&&a.avgLoss<0?a.avgWin/-a.avgLoss:null;metric(edge,'Expectancy / group',mt5Amount(a.count?a.net/a.count:null),cls(a.net));metric(edge,'Payoff ratio',payoff==null?'—':payoff.toFixed(2));metric(edge,'Breakeven win rate (excluding flat)',payoff==null?'—':pct(100/(1+payoff)));metric(edge,'Average win',mt5Amount(a.avgWin));metric(edge,'Average loss',mt5Amount(a.avgLoss));edge.append(el('p','Realized grouped OUT results; not planned risk-to-reward. Entry-only costs excluded.','hint'));
+ const lots=v4Buckets(ordered,g=>{const v=Number(g.volume);return v<=.01000001?'0.01 or less':v<=.05000001?'0.02–0.05':v<=.10000001?'0.06–0.10':v<=.50000001?'0.11–0.50':'Above 0.50'});v4Table('lotV4',lots,'Grouped closed volume, not initial risk or peak exposure.');
+ const opens=new Map();for(const d of sessionOpenings){if(d.entry_type!=='DEAL_ENTRY_IN'||!d.position_id||String(d.position_id)==='0')continue;const k=String(d.position_id),o=opens.get(k);if(!o||Number(d.time_msc)<Number(o.time_msc))opens.set(k,d)}
+ const entry=g=>{const members=g.members||[g],es=members.map(d=>opens.get(String(d.position_id)));return es.every((e,i)=>e&&Number(e.time_msc)<=Number(members[i].time_msc))?es:null};
+ const holds=v4Buckets(ordered,g=>{const es=entry(g);if(!es)return 'Unknown';const m=(Number(g.time_msc)-Math.min(...es.map(e=>Number(e.time_msc))))/60000;return m<1?'Under 1 min':m<5?'1–5 min':m<15?'5–15 min':m<30?'15–30 min':m<60?'30–60 min':'60+ min'});v4Table('holdV4',holds,'Earliest matched entry to latest group close; approximate.');
+ v4Table('directionV4',v4Buckets(ordered,g=>{const es=entry(g);if(!es)return 'Unknown';const dirs=new Set(es.map(e=>e.deal_type));return dirs.size!==1?'Mixed':dirs.has('DEAL_TYPE_BUY')?'BUY':dirs.has('DEAL_TYPE_SELL')?'SELL':'Unknown'}),'Direction from matched opening deals.');
+ v4Table('layerV4',v4Buckets(ordered,g=>g.layers<=1?'1':g.layers<=3?'2–3':g.layers<=5?'4–5':'6+'),'Layers are grouped closing deals within the existing 60-second heuristic; partial closes may count as layers.');
+ const days=v4Buckets(ordered,g=>brokerDay(g)||'Unknown'),months=v4Buckets(ordered,g=>brokerDay(g).slice(0,7)||'Unknown');v4Table('monthV4',months,'Active months only; selected period.');const mr=$('monthV4'),ms=[...months].filter(([k])=>k!=='Unknown').map(([,v])=>statistics(v).net);metric(mr,'Profitable months',ms.filter(n=>n>eps).length+' / '+ms.length);metric(mr,'Losing months',String(ms.filter(n=>n< -eps).length));
+ const rolling=new Map();for(const n of [20,50,100]){rolling.set('Latest '+n,ordered.slice(-n));if(ordered.length>n)rolling.set('Previous '+n,ordered.slice(-2*n,-n))}v4Table('rollingV4',rolling,'Actual group counts shown when history is shorter than window.');
+ const post=new Map(),over=new Map();let streak=0;for(const g of ordered){const k=streak===0?'No prior loss':streak>=4?'After 4+ losses':'After '+streak+' loss(es)';if(!post.has(k))post.set(k,[]);post.get(k).push(g);streak=g.net< -eps?streak+1:0}v4Table('postV4',post,'Close-order association, not proof of revenge trading; overlapping positions may already be open.');
+ let fast=[],larger=[];for(let i=1;i<ordered.length;i++){const prev=ordered[i-1],g=ordered[i],es=entry(g);if(prev.net>=-eps||!es)continue;const dt=Math.min(...es.map(e=>Number(e.time_msc)))-Number(prev.time_msc);if(dt>=0&&dt<=300000){fast.push(g);if(g.volume>prev.volume+eps)larger.push(g)}}const pr=$('postV4');metric(pr,'Re-entry within 5 min after loss',String(fast.length));metric(pr,'Of those, larger closed volume',String(larger.length));
+ for(const [day,rows] of days){if(day==='Unknown')continue;rows.forEach((g,i)=>{const k=i>=15?'16+':(Math.floor(i/3)*3+1)+'–'+(Math.floor(i/3)*3+3);if(!over.has(k))over.set(k,[]);over.get(k).push(g)})}v4Table('overV4',over,'Daily closing sequence (broker date), not entry order.');
+ const give=$('giveV4');give.replaceChildren();let total=0,flips=0,peakDay=null;const daily=[];for(const [day,rows] of days){if(day==='Unknown')continue;let net=0,peak=0;for(const g of rows){net+=g.net;peak=Math.max(peak,net)}const back=peak-net;if(peak>eps){total+=back;if(net< -eps)flips++;daily.push({day,peak,net,back});if(!peakDay||back>peakDay.back)peakDay={day,back}}}metric(give,'Total giveback on positive-peak days',mt5Amount(total));metric(give,'Positive peak to losing close',String(flips));if(peakDay)metric(give,'Largest giveback · '+peakDay.day,mt5Amount(peakDay.back));const chosen=daily.find(d=>d.day===selectedDay);if(chosen){metric(give,'Selected day peak',mt5Amount(chosen.peak));metric(give,'Selected day close',mt5Amount(chosen.net));metric(give,'Selected day giveback',mt5Amount(chosen.back))}give.append(el('p','Realized grouped P/L only; positive intraday peaks, not floating equity.','hint'));
+ const intel=$('intelV4');intel.replaceChildren();function insight(label,m){const rows=[...m].filter(([k,v])=>k!=='Unknown'&&v.length>=10).map(([k,v])=>({k,n:v.length,avg:sum(v,g=>g.net)/v.length})).sort((a,b)=>b.avg-a.avg);if(rows.length){const b=rows[0],w=rows[rows.length-1];metric(intel,label+' · highest avg',b.k+' · '+mt5Amount(b.avg)+' · '+b.n+' groups',cls(b.avg));if(rows.length>1)metric(intel,label+' · lowest avg',w.k+' · '+mt5Amount(w.avg)+' · '+w.n+' groups',cls(w.avg))}}insight('Volume',lots);insight('Holding',holds);insight('Post-loss',post);insight('Daily sequence',over);if(ordered.length>=200){const recent=statistics(ordered.slice(-100)).net,prev=statistics(ordered.slice(-200,-100)).net;metric(intel,'Latest vs previous 100 groups',mt5Amount(recent-prev),cls(recent-prev))}if(!intel.children.length)intel.append(el('p','More classified groups needed.','hint'));intel.append(el('p','Descriptive observations; minimum 10 groups per category. No AI API, causal claims or future predictions.','hint'));
+}
+
+function renderAnalytics(){const groups=groupTrades();renderPerformance(groups);renderGrowth();renderCalendar(groups);renderSessions(groups);renderConverter();renderPsychology(groups);v4Render(groups)}
 function selectTab(id){
  const all=selectedAccountId==='all';activeTab=all?'mt5':id;
  $('allAccountsPanel').classList.toggle('hide',!all);document.querySelector('nav').classList.toggle('hide',all);
@@ -1023,29 +1089,30 @@ function psychAnalytics(groups,notes){
 }
 function psychTable(id,rows){
  const root=$(id);root.replaceChildren();
- if(!rows.length){root.append(el('p','No reviewed groups with this field yet.','hint'));return}
+ if(!rows.length){root.append(el('p','No data yet.','hint'));return}
  const head=el('div',null,'psych-row head');for(const label of ['Category','Groups','Win %','Net P/L'])head.append(el('span',label));root.append(head);
  for(const r of rows){const row=el('div',null,'psych-row');row.append(el('strong',r.name),el('span',String(r.count)),el('span',pct(r.rate)),el('b',(r.net>0?'+':'')+mt5Amount(r.net),cls(r.net)));root.append(row)}
 }
 function psychInsights(a){
  const result=[];
- const sample=n=> (n<5?'Preliminary observation':n<10?'Emerging pattern':n<30?'Descriptive pattern':'Larger sample')+' | '+n+' group(s).';
- const describe=r=>r.name+' | Net '+mt5Amount(r.net)+' | '+pct(r.rate)+' win rate. '+sample(r.count);
+ const sample=n=>n+' group'+(n===1?'':'s')+(n<5?' · Limited data':n<10?' · Emerging pattern':'');
+ const money=n=>(n>0?'+':'')+mt5Amount(n);
+ const describe=r=>money(r.net)+' · '+pct(r.rate)+' WR · '+sample(r.count);
  if(!a.reviewed)return result;
  const t=a.reviewStats;
- result.push(['Overall reviewed performance',t.wins+' wins, '+t.losses+' losses, '+t.flat+' flat across '+t.count+' reviewed groups. Win rate '+pct(t.rate)+'. Net '+mt5Amount(t.net)+'. '+sample(t.count)]);
- for(const [label,rows] of [['emotion',a.emotion],['strategy',a.strategy]]){
+ result.push(['Overall Performance',money(t.net)+' · '+pct(t.rate)+' WR · '+sample(t.count),'psychInsights']);
+ for(const [rows,id] of [[a.emotion,'psychEmotionInsights'],[a.strategy,'psychStrategyInsights']]){
   const positive=rows.filter(r=>r.net>0).sort((x,y)=>y.net-x.net)[0];
   const negative=rows.filter(r=>r.net<0).sort((x,y)=>x.net-y.net)[0];
-  if(positive)result.push(['Highest observed net profit by '+label,describe(positive)]);
-  if(negative)result.push(['Largest observed net loss by '+label,describe(negative)]);
-  if(!positive&&!negative&&rows.length)result.push(['Reviewed '+label,describe(rows[0])]);
+  if(positive)result.push(['Most Profitable — '+positive.name,describe(positive),id]);
+  if(negative)result.push(['Most Costly — '+negative.name,describe(negative),id]);
+  if(!positive&&!negative&&rows.length)result.push([rows[0].name,describe(rows[0]),id]);
  }
  const costly=a.mistakes.filter(r=>r.net<0).sort((x,y)=>x.net-y.net)[0];
- if(costly)result.push(['Mistake associated with losses',describe(costly)+' Tags may overlap.']);
- else if(a.mistakes.length)result.push(['Most recorded mistake',describe([...a.mistakes].sort((x,y)=>y.count-x.count)[0])+' Tags may overlap.']);
- if(a.plan.length)result.push(['Plan adherence observations',a.plan.map(describe).join(' | ')]);
- if(a.rated)result.push(['Discipline observations','Average '+a.avgDiscipline.toFixed(2)+' / 5. '+sample(a.rated)+' '+a.discipline.map(describe).join(' | ')]);
+ if(costly)result.push(['Most Costly — '+costly.name,describe(costly)+' · Tags may overlap','psychMistakesInsights']);
+ else if(a.mistakes.length){const r=[...a.mistakes].sort((x,y)=>y.count-x.count)[0];result.push(['Most Recorded — '+r.name,describe(r)+' · Tags may overlap','psychMistakesInsights'])}
+ for(const r of a.plan)result.push([r.name,describe(r),'psychPlanInsights']);
+ if(a.rated){result.push(['Average Discipline — '+a.avgDiscipline.toFixed(2)+'/5',sample(a.rated),'psychDisciplineInsights']);for(const r of a.discipline)result.push(['Score '+r.name,describe(r),'psychDisciplineInsights'])}
  return result;
 }
 function renderPsychology(groups){
@@ -1055,8 +1122,10 @@ function renderPsychology(groups){
  statCards('psychCards',[['Reviewed groups',String(a.reviewed)+' / '+a.count,'One review per group'],['Review coverage',a.count?pct(100*a.reviewed/a.count):'—','Selected period'],['Reviewed net P/L',mt5Amount(a.net),'OUT deal costs',cls(a.net)],['Average discipline',a.avgDiscipline==null?'—':a.avgDiscipline.toFixed(2)+' / 5',a.rated+' rated groups']]);
  for(const [id,rows] of [['psychEmotion',a.emotion],['psychStrategy',a.strategy],['psychMistakes',a.mistakes],['psychPlan',a.plan],['psychDiscipline',a.discipline]])psychTable(id,rows);
  const insights=$('psychInsights');insights.replaceChildren();const entries=psychInsights(a);
- if(!entries.length)insights.append(el('p','No reviewed groups in this account and date range yet. Add a review to see observations.','hint'));
- for(const [title,copy] of entries){const card=el('div',null,'psych-insight');card.append(el('strong',title),el('p',copy));insights.append(card)}
+ if(!entries.length)insights.append(el('p','No reviews in this period.','hint'));
+ const insightSections=[['psychEmotionInsights','Emotion Insights'],['psychStrategyInsights','Strategy Insights'],['psychMistakesInsights','Mistake Insights'],['psychPlanInsights','Plan Insights'],['psychDisciplineInsights','Discipline Insights']];
+ for(const [id,label] of insightSections){const root=$(id);root.replaceChildren();root.append(el('h3',label));if(!entries.some(e=>e[2]===id))root.append(el('p','No data yet.','hint'))}
+ for(const [title,copy,id] of entries){const card=el('div',null,'psych-insight');card.append(el('strong',title),el('p',copy));$(id||'psychInsights').append(card)}
  const list=$('psychReviewList');list.replaceChildren();
  const filtered=groups.filter(g=>psychFilter==='all'||(psychFilter==='reviewed')===!!psychPrimary(g,journalNotes));
  const pageCount=Math.max(1,Math.ceil(filtered.length/10));psychPage=Math.max(0,Math.min(psychPage,pageCount-1));
