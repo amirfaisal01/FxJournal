@@ -135,6 +135,34 @@ section{margin-top:18px}.card{min-width:0}.grid>*{min-width:0}
 }
 @media(max-width:360px){.mt5-cards .big{font-size:17px}.card{padding:10px}.btn{padding:8px}.donut-wrap{gap:10px}}
 
+/* V2: same warm palette, five navigation destinations and responsive analysis. */
+nav{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:17px;background:#eee5d9;padding:5px}
+nav button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;border-radius:12px;padding:12px 6px}
+nav button.on{background:#2b211a;color:#f6e2c5}
+nav .nav-icon{font-size:19px;line-height:1}
+header>.actions{display:flex;width:auto}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0}
+.panel-head h2{margin:0}.v2stats{margin:12px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.v2stats .big{font:600 clamp(19px,2vw,28px)/1.3 Inter,sans-serif;letter-spacing:-.5px}
+.v2stats .card{background:linear-gradient(145deg,#201a16,#493323);color:white;border:0}
+.v2stats .lbl,.v2stats .hint{color:var(--wood2)}.v2stats .pos{color:#9fd8ac}.v2stats .neg{color:#f0a495}
+.v2panel .metric{border-bottom:1px solid var(--line);padding:8px 0}.v2panel .metric b{text-align:right;overflow-wrap:anywhere}
+#growthChart{display:block;width:100%;height:250px}.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cal-label{text-align:center;font-size:11px;color:var(--mute);padding:5px 0}
+.cal-day{min-width:0;min-height:66px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;text-align:left;padding:6px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.cal-day small{font-size:10px;overflow-wrap:anywhere;line-height:1.2}.cal-day.active{outline:2px solid var(--wood);outline-offset:-2px}.cal-day.gain{background:#eaf5ed}.cal-day.loss{background:#fbeeea}
+.trade-review{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
+.trade-review .hint{margin:0}.pair-row{display:grid;grid-template-columns:minmax(75px,1fr) 2fr auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.pair-track{height:8px;background:var(--soft);border-radius:8px;overflow:hidden}.pair-track i{height:100%;display:block;background:var(--wood)}.pair-track i.neg{background:var(--neg)}
+#mt5 td:last-child{white-space:normal}#mt5 table{min-width:850px}#journalAnchor{margin-bottom:6px}
+@media(max-width:850px){.v2stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .wrap{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+ header>.actions{display:flex;width:auto;gap:6px}header h1{font-size:32px}
+ nav{position:fixed;bottom:0;left:0;right:0;z-index:10;margin:0;gap:2px;border-radius:17px 17px 0 0;background:#211a16;padding:7px max(5px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));box-shadow:0 -4px 20px #211a162b}
+ nav button{flex-direction:column;gap:4px;font-size:10px;line-height:1.2;color:#d9bf9f;padding:7px 1px;min-height:53px;white-space:nowrap}nav button.on{background:#493323;color:#fff1db}nav .nav-icon{font-size:20px}
+ #mt5 table{min-width:0}#mt5 td:last-child{grid-column:1/-1;border:0;text-align:left}#mt5 td:last-child:before{display:none}#mt5 td:last-child .btn{width:100%}
+ .cal-grid{gap:3px}.cal-day{min-height:54px;padding:4px;font-size:12px}.cal-day small{font-size:9px}.v2stats .big{font-size:19px}.pair-row{gap:6px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -143,55 +171,18 @@ section{margin-top:18px}.card{min-width:0}.grid>*{min-width:0}
 <header>
  <div><h1><span>Journal</span></h1><div class="sub">Track · Review · Improve</div></div>
  <div class="actions">
-  <button class="btn ghost" id="setBtn">Settings</button>
   <button class="btn ghost" id="outBtn">Log out</button>
-  <button class="btn wood" id="addBtn">+ New Trade</button>
  </div>
 </header>
 
-<nav>
- <button class="on" data-tab="dash">Dashboard</button>
- <button data-tab="trades">Trades</button>
- <button data-tab="mt5">MT5 History</button>
+<nav aria-label="Journal sections">
+<button data-tab="mt5" class="on" aria-current="page"><span class="nav-icon" aria-hidden="true">≡</span>History</button>
+<button data-tab="performance" class="" aria-current="false"><span class="nav-icon" aria-hidden="true">▥</span>Performance</button>
+<button data-tab="growth" class="" aria-current="false"><span class="nav-icon" aria-hidden="true">↗</span>Growth</button>
+<button data-tab="calendar" class="" aria-current="false"><span class="nav-icon" aria-hidden="true">▦</span>Calendar</button>
+<button data-tab="sessions" class="" aria-current="false"><span class="nav-icon" aria-hidden="true">◷</span>Sessions</button>
 </nav>
-
-<div id="dash">
- <div class="grid g4">
-  <div class="card hero"><div class="lbl">Current Balance</div><div class="big" id="kBal">$0.00</div><div class="lbl">Start: <span id="kStart">$0.00</span></div></div>
-  <div class="card"><div class="lbl">Net Profit / Loss</div><div class="big" id="kNet">$0.00</div><div class="lbl" id="kRet">0.00% return</div></div>
-  <div class="card"><div class="lbl">Win Rate</div><div class="big" id="kWR">0.0%</div><div class="lbl" id="kWL">0 W · 0 L</div></div>
-  <div class="card"><div class="lbl">Total Trades</div><div class="big" id="kTot">0</div><div class="lbl" id="kClosed">0 Closed · 0 Running</div></div>
- </div>
-
- <section class="card">
-  <h2>Target Goal</h2>
-  <div class="grid g2" style="align-items:center">
-   <div><div class="lbl">Remaining to reach target</div><div class="big" id="goalRemain">—</div><div class="hint" id="goalCaption">Set your target goal in Settings.</div></div>
-   <div><div class="metric"><span>Target Goal</span><b id="goalTotal">—</b></div><div class="metric"><span>Net Profit</span><b id="goalProfit">$0.00</b></div><div class="goal-track"><i id="goalBar" style="width:0%"></i></div><div class="hint" id="goalPct">0% achieved</div></div>
-  </div>
- </section>
-
- <section>
-  <h2>Trade Analytics (Closed Only)</h2>
-  <div class="analytics">
-   <div class="card"><div class="lbl">Win vs Loss</div><div class="donut-wrap"><div class="donut" id="winDonut"><div class="donut-center"><strong id="winPct">0%</strong><span class="lbl">Win rate</span></div></div><div class="legend" id="winLegend"></div></div></div>
-   <div class="card"><div class="lbl">Performance by Pair</div><div id="pairAnalytics" style="margin-top:15px"></div></div>
-   <div class="card"><div class="lbl">Buy vs Sell</div><div class="donut-wrap"><div class="donut" id="dirDonut"><div class="donut-center"><strong id="dirPct">0%</strong><span class="lbl">Buy trades</span></div></div><div class="legend" id="dirLegend"></div></div></div>
-  </div>
- </section>
- <div class="grid g4" style="margin-top:14px" id="kMore"></div>
-</div>
-
-<div id="trades" class="hide">
- <div class="card scroll">
-  <table>
-   <thead><tr><th>#</th><th>Date</th><th>Time</th><th>Pair</th><th>Side</th><th>Status</th><th>TP ($)</th><th>SL ($)</th><th>Exit</th><th>Order Size</th><th>Actual P/L</th><th>Chart</th><th></th></tr></thead>
-   <tbody id="tb"></tbody>
-  </table>
-  <div class="empty hide" id="none">No trades yet. Click “+ New Trade” to log your first one.</div>
- </div>
-</div>
-<div id="mt5" class="hide">
+<div id="mt5">
  <div class="card">
   <div class="mt5-top">
    <h2>MT5 History</h2>
@@ -206,15 +197,15 @@ section{margin-top:18px}.card{min-width:0}.grid>*{min-width:0}
  <div class="grid g4 mt5-cards">
   <div class="card hero"><div class="lbl">MT5 Balance · Last sync</div><div class="big" id="mt5Balance">—</div><div class="lbl" id="mt5Currency">Account currency</div></div>
   <div class="card hero"><div class="lbl">Total Deposit</div><div class="big" id="mt5Deposits">—</div><div class="lbl">Imported history</div></div>
-  <div class="card hero"><div class="lbl">Target Goals</div><div class="big" id="mt5Goal">—</div><progress id="mt5GoalProgress" max="100" value="0" style="width:100%"></progress><div class="hint" id="mt5GoalHint">Set a balance target</div><button class="btn ghost sm" id="mt5GoalEdit" style="margin-top:8px">Set target</button></div>
+  <div class="card hero"><div class="lbl">Target Goals</div><div class="hint">Deposit + closed OUT net</div><div class="big" id="mt5Goal">—</div><progress id="mt5GoalProgress" max="100" value="0" style="width:100%"></progress><div class="hint" id="mt5GoalHint">Set a balance target</div><button class="btn ghost sm" id="mt5GoalEdit" style="margin-top:8px">Set target</button></div>
   <div class="card hero"><div class="lbl">Displayed Records</div><div class="big" id="mt5Count">—</div><div class="hint" id="mt5Other"></div></div>
  </div>
  <div class="card scroll">
-  <div class="hint" style="margin-bottom:10px">Closed deals (OUT) and positive deposits only. Net includes costs recorded on each deal. Separate from manually logged trades.</div>
+  <div class="hint" style="margin-bottom:10px">Closed deals (OUT) and positive deposits only. Net includes costs recorded on each deal. Reviews are attached to closing tickets.</div>
   <div class="actions" style="margin-bottom:12px"><button class="btn sm" id="mt5Grouped" aria-pressed="true">Grouped</button><button class="btn ghost sm" id="mt5Individual" aria-pressed="false">Individual</button></div>
   <div class="hint" id="mt5GroupingHint"></div>
   <table>
-   <thead><tr><th>Pair</th><th>Deal Type</th><th>Volume</th><th>Price</th><th>SL</th><th>TP</th><th>Manual Closed</th><th>Profit</th><th>Net</th></tr></thead>
+   <thead><tr><th>Pair</th><th>Deal Type</th><th>Volume</th><th>Price</th><th>SL</th><th>TP</th><th>Manual Closed</th><th>Profit</th><th>Net</th><th>Journal</th></tr></thead>
    <tbody id="mt5Rows"></tbody>
   </table>
   <div class="metric" style="padding:12px 0;border-bottom:1px solid var(--line)"><span>Total Profit/Loss (all pages, net, excluding deposits)</span><b id="mt5PageNet">—</b></div>
@@ -222,11 +213,35 @@ section{margin-top:18px}.card{min-width:0}.grid>*{min-width:0}
   <div class="mt5-footer"><span id="mt5Page" class="hint"></span><div class="actions"><button class="btn ghost sm" id="mt5Prev">Previous</button><button class="btn ghost sm" id="mt5Next">Next</button></div></div>
  </div>
 </div>
+<div id="performance" class="hide v2panel">
+ <div class="panel-head"><h2>Performance</h2><span class="hint">Grouped closed trades · All imported history</span></div>
+ <div id="perfCards" class="grid g4 v2stats"></div>
+ <div class="grid g2"><section class="card"><h2>Win / Loss</h2><div id="winChart"></div></section><section class="card"><h2>Trade statistics</h2><div id="perfStats"></div></section></div>
+ <section class="card"><h2>Performance by pair</h2><div id="pairs"></div></section>
+ <p class="hint">Net here uses fees recorded on OUT deals, matching History. Entry costs and other balance adjustments are included in Account Growth instead. Groups are estimates, not individual positions.</p>
+</div>
+<div id="growth" class="hide v2panel">
+ <div class="panel-head"><h2>Account Growth</h2><span class="hint">All imported deals · Realized balance, not equity</span></div>
+ <div id="growthCards" class="grid g4 v2stats"></div>
+ <section class="card"><h2>Balance history</h2><canvas id="growthChart" role="img" aria-label="Reconstructed realized balance history"></canvas><p id="growthCaption" class="hint"></p></section>
+ <section class="card"><h2>Cash flow breakdown</h2><div id="growthStats"></div></section>
+</div>
+<div id="calendar" class="hide v2panel">
+ <div class="panel-head"><h2>Trading Calendar</h2><span class="hint">Broker close date · Grouped net P/L</span></div>
+ <section class="card"><div class="calendar-head"><button class="btn ghost sm" id="monthPrev" aria-label="Previous month">‹</button><strong id="monthLabel"></strong><button class="btn ghost sm" id="monthNext" aria-label="Next month">›</button></div><div id="monthNet" class="metric"></div><div class="cal-grid" id="calendarGrid"></div></section>
+ <section class="card"><h2 id="dayTitle">Trade details</h2><div id="dayTrades"></div></section>
+</div>
+<div id="sessions" class="hide v2panel">
+ <div class="panel-head"><h2>Trading Sessions</h2><span class="hint">Estimated entry session · All grouped trades</span></div>
+ <section class="card"><label for="brokerOffset">Broker server UTC offset (hours)</label><input id="brokerOffset" type="number" min="-12" max="14" step="0.5" placeholder="Enter offset, e.g. 2"><p class="hint">Check the broker server clock against UTC. A fixed offset is used for all dates; DST and historical offset changes are not adjusted. Sessions use fixed UTC windows; overlaps are shown separately.</p></section>
+ <div id="sessionCards" class="grid g4 v2stats"></div>
+ <section class="card"><h2>Session results</h2><div id="sessionStats"></div><p class="hint">Based on earliest matched IN deal for a group's positions, not exact entry times of every layer. Missing entry records are classified as Unknown. Tokyo 00–09, London 08–17, New York 13–22 UTC; Sydney 22–07 UTC.</p></section>
+</div>
 </div>
 
 <dialog id="mt5Dialog"><div class="dlg">
  <h2>MT5 Sync Setup</h2>
- <p>Generate a private sync token and paste it into the ForexJournalSync script on your laptop. Run the script whenever you want to import history.</p>
+ <p>Generate a private sync token and save it once using ForexJournalSetup on your laptop. Run ForexJournalSync whenever you want to import history.</p>
  <p class="hint">One MT5 account per journal login. The first successful connection binds the account. Rotating or revoking the token does not delete existing history.</p>
  <div class="bar" style="justify-content:flex-start">
   <button class="btn wood" id="mt5Generate">Generate / Rotate Token</button>
@@ -241,45 +256,18 @@ section{margin-top:18px}.card{min-width:0}.grid>*{min-width:0}
  <div class="bar"><button class="btn ghost" id="mt5Close">Close</button></div>
 </div></dialog>
 
-<dialog id="dForm">
-<div class="dlg">
- <h2 id="fTitle">New Trade</h2>
- <form id="f">
-  <div class="row"><div><label>Date</label><input type="date" id="date" required></div></div>
-  <div class="hint" style="margin:-5px 0 12px">Trade time is recorded automatically when you save.</div>
-  <div class="row">
-   <div><label>Pair</label><select id="pair"><option>XAU/USD</option><option>BTC/USD</option></select></div>
-   <div><label>Side</label><select id="dir"><option>Buy</option><option>Sell</option></select></div>
-   <div><label>Status</label><select id="status"><option value="In Position">In Position</option><option value="Closed">Closed</option></select></div>
-  </div>
-  <div class="row">
-   <div><label>Exit Type</label><select id="exitType"><option value="TP">TP Hit (+)</option><option value="SL">SL Hit (−)</option></select></div>
-   <div><label>TP Profit ($)</label><input type="number" step="any" id="tp" placeholder="e.g. 10" required><div class="hint">Enter positive amount.</div></div>
-   <div><label>SL Loss ($)</label><input type="number" step="any" id="sl" placeholder="e.g. 5" required><div class="hint">Enter loss amount.</div></div>
-   <div><label>Order Size</label><input type="number" step="any" min="0" id="orderSize" placeholder="e.g. 0.02" required></div>
-  </div>
-
-  <div style="margin-bottom:12px">
-   <label>Analysis Screenshots</label>
-   <div class="pastebox" id="pasteBox" tabindex="0">
-    <strong>Click here, then press Ctrl + V</strong>
-    <span>Paste multiple screenshots or drag and drop images</span>
-    <div class="paste-actions">
-     <label class="btn ghost sm" for="img" style="margin:0;cursor:pointer">Choose images</label>
-     <span class="hint">PNG, JPG, WEBP</span>
-    </div>
-   </div>
-   <input type="file" id="img" accept="image/*" multiple hidden>
-   <div class="paste-status" id="pasteStatus"></div>
-   <div class="preview-gallery" id="previewGallery"></div>
-  </div>
-
-  <div><label>Trade Review</label><textarea id="note" placeholder="Why did you enter? What went right or wrong?"></textarea></div>
-  <div class="bar"><button type="button" class="btn ghost" id="fCancel">Cancel</button><button class="btn wood" id="saveTrade">Save Trade</button></div>
+<dialog id="journalDialog"><div class="dlg">
+ <h2>Psychology Journal</h2><p id="journalTrade" class="hint"></p>
+ <label for="journalAnchor">Closing deal reference</label><select id="journalAnchor"></select>
+ <p class="hint">A review is saved against a closing ticket, so it remains available even if regrouping changes later.</p>
+ <form id="journalForm">
+  <div class="row"><div><label for="journalMood">Emotion</label><select id="journalMood"><option value="">Not selected</option><option>Calm</option><option>Confident</option><option>Anxious</option><option>Fearful</option><option>Greedy</option><option>Frustrated</option><option>FOMO</option><option>Other</option></select></div><div><label for="journalPlan">Followed trading plan?</label><select id="journalPlan"><option value="">Not selected</option><option value="yes">Yes</option><option value="no">No</option><option value="partial">Partially</option></select></div></div>
+  <label for="journalRating">Discipline (1–5)</label><select id="journalRating"><option value="">Not rated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+  <label for="journalNotes" style="margin-top:12px">Review / lessons learned</label><textarea id="journalNotes" maxlength="4000" placeholder="What went well? What would you change?"></textarea>
+  <p id="journalStatus" class="hint" role="status"></p>
+  <div class="bar"><button type="button" class="btn ghost" id="journalClose">Close</button><button type="button" class="btn ghost" id="journalDelete">Delete review</button><button class="btn wood" id="journalSave" type="submit">Save review</button></div>
  </form>
-</div>
-</dialog>
-
+</div></dialog>
 <dialog id="dAuth"><div class="dlg">
  <h2>Sign in</h2><p class="sub" id="aMsg" style="text-transform:none;letter-spacing:0">Your journal is private to your account.</p>
  <label style="margin-top:10px">Email</label><input id="aEm" type="email" autocomplete="email">
@@ -297,433 +285,27 @@ section{margin-top:18px}.card{min-width:0}.grid>*{min-width:0}
  <div class="bar"><button class="btn wood" id="cSave">Connect</button></div>
 </div></dialog>
 
-<dialog id="dView"><div class="dlg" id="vBody"></div></dialog>
-
-<dialog id="dSet"><div class="dlg">
- <h2>Settings</h2>
- <label>Starting Balance ($)</label><input type="number" step="any" min="0" id="sb">
- <label style="margin-top:12px">Target Goal ($)</label><input type="number" step="any" min="0" id="tg">
- <div class="hint">Remaining target decreases with profit and increases with loss.</div>
- <div class="bar" style="justify-content:flex-start">
-  <button class="btn" id="sbSave">Save Settings</button><button class="btn ghost" id="exp">Export Backup</button><button class="btn ghost" id="impB">Import Backup</button>
-  <input type="file" id="imp" accept=".json" hidden>
- </div>
- <div class="bar"><button class="btn ghost" id="setClose">Close</button></div>
-</div></dialog>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let S={start:null,goal:null,trades:[]},editId=null,imgData=[],existingImages=[],sb,uid;
+let sb,uid;
 const SB_URL='https://waugxcgpnkmylxlmjxgj.supabase.co',SB_KEY='sb_publishable_aCgprHWIbwqgd__Shgl7cQ_UlLyc2z0';
 const cfg=()=>{try{return{url:SB_URL||localStorage.getItem('sbUrl'),key:SB_KEY||localStorage.getItem('sbKey')}}catch(e){return{}}};
-const money=(n,plus=false)=>(plus&&n>0?'+':'')+(n<0?'−':'')+'$'+Math.abs(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const cls=n=>n>0?'pos':n<0?'neg':'';
-const h24=t=>(t.hh%12)+(t.ap==='PM'?12:0);
-const key=t=>t.date+'T'+String(h24(t)).padStart(2,'0')+':'+String(t.mm).padStart(2,'0');
-const profit=t=>t.status==='Closed'?Number(t.profitLoss??(t.exitType==='TP'?Math.abs(t.tp):-Math.abs(t.sl))):0;
-const sorted=()=>[...S.trades].sort((a,b)=>key(a).localeCompare(key(b)));
-const esc=s=>String(s||'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const timeStr=t=>t.hh+':'+String(t.mm).padStart(2,'0')+' '+t.ap;
-const closedTrades=()=>S.trades.filter(t=>t.status==='Closed');
-
-function localNow(){
- const d=new Date();
- return{date:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),hh:String(d.getHours()%12||12),mm:String(d.getMinutes()),ap:d.getHours()>=12?'PM':'AM'};
-}
-function parsePaths(v){
- if(!v)return[];
- if(Array.isArray(v))return v.filter(Boolean);
- try{const x=JSON.parse(v);if(Array.isArray(x))return x.filter(Boolean);if(typeof x==='string'&&x)return[x]}catch(e){}
- return[String(v)];
-}
-function getPaths(t){return t.paths||parsePaths(t.path)}
-
-function toRow(t,paths){
- return{
-  id:t.id,trade_date:t.date,hh:+t.hh,mm:+t.mm,ap:t.ap,
-  pair:t.pair,dir:t.dir,status:t.status,
-  tp:+t.tp,sl:-Math.abs(+t.sl),exit_type:t.exitType,
-  order_size:+t.orderSize,
-  profit_loss:t.status==='Closed'?(t.exitType==='TP'?Math.abs(+t.tp):-Math.abs(+t.sl)):0,
-  img_path:paths.length?JSON.stringify(paths):null,note:t.note||''
- };
-}
-
-async function refresh(){
- const [a,b]=await Promise.all([
-  sb.from('settings').select('start_balance,target_goal').maybeSingle(),
-  sb.from('trades').select('*')
- ]);
- if(a.error)throw a.error;
- S.start=a.data?Number(a.data.start_balance):null;
- S.goal=a.data?.target_goal==null?null:Number(a.data.target_goal);
-
- S.trades=(b.data||[]).map(r=>{
-  const paths=parsePaths(r.img_path);
-  const status=r.status||'Closed';
-  return{
-   id:r.id,date:r.trade_date,hh:r.hh,mm:r.mm,ap:r.ap,
-   pair:r.pair,dir:r.dir,status,
-   tp:Number(r.tp||0),sl:Number(r.sl||0),
-   exitType:r.exit_type||r.res||'TP',
-   orderSize:Number(r.order_size||0),
-   profitLoss:Number(r.profit_loss??(r.res==='TP'?Math.abs(Number(r.amt||0)):-Math.abs(Number(r.amt||0)))),
-   paths,path:paths[0]||null,imgs:[],img:'',note:r.note||''
-  };
- });
-
- const paths=[...new Set(S.trades.flatMap(t=>t.paths))];
- if(paths.length){
-  const{data,error}=await sb.storage.from('screenshots').createSignedUrls(paths,3600);
-  if(!error){
-   const map={};(data||[]).forEach(x=>{if(x.signedUrl)map[x.path]=x.signedUrl});
-   S.trades.forEach(t=>{t.imgs=t.paths.map(p=>map[p]).filter(Boolean);t.img=t.imgs[0]||''});
-  }
- }
- render();
-}
-
-async function upImg(id,url,index){
- const blob=await(await fetch(url)).blob();
- const path=uid+'/'+id+'-'+index+'.jpg';
- const{error}=await sb.storage.from('screenshots').upload(path,blob,{upsert:true,contentType:'image/jpeg'});
- if(error)throw error;
- return path;
-}
-
-function donut(id,pct){
- const p=Math.max(0,Math.min(100,pct));
- $(id).style.background=`conic-gradient(var(--wood) 0 ${p}%,#e8e2d9 ${p}% 100%)`;
-}
-
-function render(){
- const all=sorted(),list=all.filter(t=>t.status==='Closed');
- const st=S.start||0;
- let bal=st,w=0,l=0,gw=0,gl=0,best=0,worst=0;
-
- list.forEach(t=>{
-  const p=profit(t);bal+=p;
-  if(p>0){w++;gw+=p;best=Math.max(best,p)}
-  else{l++;gl+=Math.abs(p);worst=Math.min(worst,p)}
- });
-
- const net=bal-st,n=list.length,wr=n?w/n*100:0;
- const running=all.filter(t=>t.status==='In Position').length;
-
- $('kBal').textContent=money(bal);
- $('kStart').textContent=money(st);
- $('kNet').textContent=money(net,true);
- $('kNet').className='big '+cls(net);
- $('kRet').textContent=(st?(net/st*100).toFixed(2):'0.00')+'% return';
- $('kWR').textContent=wr.toFixed(1)+'%';
- $('kWL').textContent=w+' W · '+l+' L';
- $('kTot').textContent=all.length;
- $('kClosed').textContent=n+' Closed · '+running+' Running';
-
- const remain=S.goal==null?null:S.goal-net;
- const achieved=S.goal>0?Math.max(0,Math.min(100,net/S.goal*100)):0;
- $('goalRemain').textContent=remain==null?'—':remain<=0?'Goal achieved':money(remain);
- $('goalRemain').className='big '+(remain!=null&&remain<=0?'pos':'');
- $('goalCaption').textContent=remain==null?'Set your target goal in Settings.':remain<=0?'You have reached your target goal.':'Remaining amount to reach your target.';
- $('goalTotal').textContent=S.goal==null?'—':money(S.goal);
- $('goalProfit').textContent=money(net,true);
- $('goalBar').style.width=achieved+'%';
- $('goalPct').textContent=achieved.toFixed(1)+'% achieved';
-
- donut('winDonut',wr);
- $('winPct').textContent=wr.toFixed(0)+'%';
- $('winLegend').innerHTML=`<div><i class="dot"></i><b>${w}</b> Wins</div><div><i class="dot alt"></i><b>${l}</b> Losses</div><div>Total: <b>${n}</b></div>`;
-
- const buys=list.filter(t=>t.dir==='Buy').length,sells=n-buys,bp=n?buys/n*100:0;
- donut('dirDonut',bp);$('dirPct').textContent=bp.toFixed(0)+'%';
- $('dirLegend').innerHTML=`<div><i class="dot"></i><b>${buys}</b> Buy</div><div><i class="dot alt"></i><b>${sells}</b> Sell</div><div>Total: <b>${n}</b></div>`;
-
- $('pairAnalytics').innerHTML=['XAU/USD','BTC/USD'].map(pair=>{
-  const a=list.filter(t=>t.pair===pair),p=a.reduce((s,t)=>s+profit(t),0);
-  const wins=a.filter(t=>profit(t)>0).length,rate=a.length?wins/a.length*100:0;
-  return`<div class="metric"><span>${pair}</span><b>${a.length} trades</b></div>
-  <div class="metric"><span>Win rate</span><b>${rate.toFixed(0)}%</b></div>
-  <div class="metric"><span>Net P/L</span><b class="${cls(p)}">${money(p,true)}</b></div>
-  <div style="height:1px;background:var(--line);margin:12px 0"></div>`;
- }).join('');
-
- const pf=gl?(gw/gl).toFixed(2):(gw?'∞':'0.00');
- const more=[
-  ['Avg Win',w?money(gw/w):'$0.00'],['Avg Loss',l?money(-gl/l):'$0.00'],
-  ['Profit Factor',pf],['Max Drawdown',money(-maxDrawdown(list,st))],
-  ['Best Trade',money(best,true)],['Worst Trade',money(worst)],
-  ['Avg R:R',(w&&l)?((gw/w)/(gl/l)).toFixed(2):'–'],
-  ['Expectancy',n?money(net/n,true):'$0.00']
- ];
- $('kMore').innerHTML=more.map(m=>`<div class="card"><div class="lbl">${m[0]}</div><div class="big" style="font-size:24px">${m[1]}</div></div>`).join('');
-
- $('none').classList.toggle('hide',all.length>0);
-
- $('tb').innerHTML=all.map((t,i)=>({t,i})).reverse().map(({t,i})=>{
-  const p=profit(t),isRunning=t.status==='In Position';
-  const count=t.imgs?.length||0;
-  return`<tr>
-   <td>${i+1}</td><td>${t.date}</td><td>${timeStr(t)}</td>
-   <td><b>${esc(t.pair)}</b></td>
-   <td><span class="tag ${t.dir==='Buy'?'buy':'sell'}">${t.dir.toUpperCase()}</span></td>
-   <td><span class="tag ${isRunning?'running':'closed'}">${t.status}</span></td>
-   <td>${money(Math.abs(t.tp))}</td><td>${money(-Math.abs(t.sl))}</td>
-   <td>${isRunning?'—':t.exitType==='TP'?'TP hit':'SL hit'}</td>
-   <td>${Number(t.orderSize).toLocaleString()}</td>
-   <td class="${isRunning?'':cls(p)}"><b>${isRunning?'Running':money(p,true)}</b></td>
-   <td>${count?`<img class="thumb" src="${t.imgs[0]}" onclick="view('${t.id}')">${count>1?` +${count-1}`:''}`:'–'}</td>
-   <td><button class="btn ghost sm" onclick="view('${t.id}')">View</button>
-   <button class="btn ghost sm" onclick="edit('${t.id}')">Edit</button>
-   <button class="btn ghost sm" onclick="del('${t.id}')">Delete</button></td>
-  </tr>`;
- }).join('');
-}
-
-function maxDrawdown(list,start){
- let b=start,peak=start,dd=0;
- list.forEach(t=>{b+=profit(t);peak=Math.max(peak,b);dd=Math.max(dd,peak-b)});
- return dd;
-}
-
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- $('dash').classList.toggle('hide',b.dataset.tab!=='dash');
- $('trades').classList.toggle('hide',b.dataset.tab!=='trades');
- $('mt5').classList.toggle('hide',b.dataset.tab!=='mt5');
- if(b.dataset.tab==='mt5') refreshMt5(0);
-});
-
-function nowDate(){
- const d=new Date();
- $('date').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-}
-
-function resetImages(){
- imgData=[];existingImages=[];$('img').value='';
- $('pasteStatus').textContent='';renderPreviews();
-}
-
-$('addBtn').onclick=()=>{
- if(S.start===null){$('dSet').showModal();return}
- editId=null;$('f').reset();resetImages();
- $('status').value='In Position';
- $('fTitle').textContent='New Trade';nowDate();$('dForm').showModal();
-};
-$('fCancel').onclick=()=>$('dForm').close();
-
-function setScreenshot(file){
- return new Promise(resolve=>{
-  if(!file||!file.type.startsWith('image/'))return resolve(false);
-  const r=new FileReader();
-  r.onload=()=>{
-   const im=new Image();
-   im.onload=()=>{
-    const scale=Math.min(1,1400/Math.max(im.width,im.height));
-    const c=document.createElement('canvas');
-    c.width=Math.max(1,Math.round(im.width*scale));
-    c.height=Math.max(1,Math.round(im.height*scale));
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    imgData.push(c.toDataURL('image/jpeg',.78));
-    renderPreviews();
-    $('pasteStatus').textContent=(imgData.length+existingImages.length)+' screenshot(s) ready.';
-    resolve(true);
-   };
-   im.onerror=()=>resolve(false);
-   im.src=r.result;
-  };
-  r.onerror=()=>resolve(false);
-  r.readAsDataURL(file);
- });
-}
-
-async function addFiles(files){
- for(const f of Array.from(files||[]).filter(x=>x.type.startsWith('image/')))await setScreenshot(f);
-}
-
-function renderPreviews(){
- const html=[];
- existingImages.forEach((url,i)=>html.push(`<div class="preview-item"><img src="${url}"><small>Saved screenshot ${i+1}</small></div>`));
- imgData.forEach((url,i)=>html.push(`<div class="preview-item"><img src="${url}"><button type="button" data-remove="${i}">×</button><small>New screenshot ${i+1}</small></div>`));
- $('previewGallery').innerHTML=html.join('');
-}
-
-$('previewGallery').onclick=e=>{
- const b=e.target.closest('[data-remove]');
- if(!b)return;
- imgData.splice(+b.dataset.remove,1);renderPreviews();
- $('pasteStatus').textContent=(imgData.length+existingImages.length)+' screenshot(s) selected.';
-};
-
-$('img').onchange=async e=>{await addFiles(e.target.files);e.target.value=''};
-
-const pasteBox=$('pasteBox');
-pasteBox.onclick=()=>pasteBox.focus();
-
-function handlePaste(e){
- if(!$('dForm').open)return;
- const files=Array.from(e.clipboardData?.items||[])
-  .filter(x=>x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);
- if(files.length){e.preventDefault();addFiles(files)}
-}
-pasteBox.addEventListener('paste',handlePaste);
-document.addEventListener('paste',handlePaste);
-
-['dragenter','dragover'].forEach(ev=>pasteBox.addEventListener(ev,e=>{
- e.preventDefault();pasteBox.classList.add('dragover');
-}));
-['dragleave','drop'].forEach(ev=>pasteBox.addEventListener(ev,e=>{
- e.preventDefault();pasteBox.classList.remove('dragover');
-}));
-pasteBox.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
-
-$('f').onsubmit=async e=>{
- e.preventDefault();
- const old=editId?S.trades.find(t=>t.id===editId):null;
- const stamp=old?{hh:old.hh,mm:old.mm,ap:old.ap}:(()=>{
-  const d=new Date();return{hh:String(d.getHours()%12||12),mm:String(d.getMinutes()),ap:d.getHours()>=12?'PM':'AM'};
- })();
-
- const t={
-  id:editId||crypto.randomUUID(),date:$('date').value,
-  hh:stamp.hh,mm:stamp.mm,ap:stamp.ap,
-  pair:$('pair').value,dir:$('dir').value,
-  status:$('status').value,exitType:$('exitType').value,
-  tp:Math.abs(+$('tp').value),sl:Math.abs(+$('sl').value),
-  orderSize:Math.abs(+$('orderSize').value),note:$('note').value.trim()
- };
-
- if(t.exitType==='TP'&&t.tp<=0){alert('Enter TP profit greater than 0.');return}
- if(t.exitType==='SL'&&t.sl<=0){alert('Enter SL loss greater than 0.');return}
-
- try{
-  $('saveTrade').disabled=true;$('saveTrade').textContent='Saving...';
-  const paths=old?getPaths(old).slice():[];
-
-  for(const img of imgData){
-   paths.push(await upImg(t.id,img,paths.length));
-  }
-
-  const{error}=await sb.from('trades').upsert({...toRow(t,paths),user_id:uid});
-  if(error)throw error;
-
-  await refresh();$('dForm').close();resetImages();
- }catch(x){alert('Save failed: '+x.message)}
- finally{$('saveTrade').disabled=false;$('saveTrade').textContent='Save Trade'}
-};
-
-window.edit=id=>{
- const t=S.trades.find(x=>x.id===id);if(!t)return;
- editId=id;imgData=[];existingImages=t.imgs||[];
- ['date','pair','dir'].forEach(k=>$(k).value=t[k]);
- $('status').value=t.status||'Closed';
- $('exitType').value=t.exitType;
- $('tp').value=Math.abs(t.tp);$('sl').value=Math.abs(t.sl);
- $('orderSize').value=t.orderSize;$('note').value=t.note;
- $('img').value='';renderPreviews();
- $('pasteStatus').textContent=existingImages.length?existingImages.length+' saved screenshot(s). You can add more.':'Add screenshots if needed.';
- $('fTitle').textContent='Edit Trade';$('dForm').showModal();
-};
-
-window.del=async id=>{
- if(!confirm('Delete this trade?'))return;
- const t=S.trades.find(x=>x.id===id);
- try{
-  const{error}=await sb.from('trades').delete().eq('id',id);
-  if(error)throw error;
-  const paths=getPaths(t);
-  if(paths.length)await sb.storage.from('screenshots').remove(paths);
-  await refresh();
- }catch(x){alert('Delete failed: '+x.message)}
-};
-
-window.view=id=>{
- const t=S.trades.find(x=>x.id===id);if(!t)return;
- const p=profit(t),running=t.status==='In Position';
- const no=sorted().findIndex(x=>x.id===id)+1;
- const imgs=t.imgs||[];
-
- $('vBody').innerHTML=`
- <div class="lbl">Trade #${no} · ${t.date} · ${timeStr(t)}</div>
- <h2 style="margin-top:4px">${esc(t.pair)} <span class="tag ${t.dir==='Buy'?'buy':'sell'}">${t.dir.toUpperCase()}</span></h2>
- <div class="metric"><span>Status</span><b><span class="tag ${running?'running':'closed'}">${t.status}</span></b></div>
- <div class="grid g2">
-  <div><div class="lbl">TP</div><b>${money(Math.abs(t.tp))}</b></div>
-  <div><div class="lbl">SL</div><b>${money(-Math.abs(t.sl))}</b></div>
-  <div><div class="lbl">Exit Type</div><b>${running?'Not closed':t.exitType==='TP'?'TP Hit':'SL Hit'}</b></div>
-  <div><div class="lbl">Order Size</div><b>${t.orderSize}</b></div>
- </div>
- <div style="margin-top:12px"><div class="lbl">Actual P/L</div><div class="big ${running?'':cls(p)}">${running?'Running':money(p,true)}</div></div>
- ${imgs.length?`<h2 style="margin-top:18px">Analysis Screenshots (${imgs.length})</h2>
- <div class="view-gallery">${imgs.map((u,i)=>`<div><div class="hint">Screenshot ${i+1} of ${imgs.length}</div><img src="${u}"></div>`).join('')}</div>`:'<p class="hint">No screenshots.</p>'}
- <h2 style="margin-top:16px">Review</h2>
- <p style="white-space:pre-wrap">${esc(t.note)||'No review written.'}</p>
- <div class="bar"><button class="btn ghost" onclick="dView.close()">Close</button></div>`;
- $('dView').showModal();
-};
-
-/* SETTINGS */
-$('setBtn').onclick=()=>{
- $('sb').value=S.start??'';$('tg').value=S.goal??'';$('dSet').showModal();
-};
-$('setClose').onclick=()=>$('dSet').close();
-$('sbSave').onclick=async()=>{
- const v=parseFloat($('sb').value),g=$('tg').value.trim()===''?null:parseFloat($('tg').value);
- if(!Number.isFinite(v)||v<0){alert('Enter valid starting balance.');return}
- if(g!==null&&(!Number.isFinite(g)||g<=0)){alert('Target Goal must be greater than 0 or blank.');return}
- const{error}=await sb.from('settings').upsert({user_id:uid,start_balance:v,target_goal:g});
- if(error){alert(error.message);return}
- S.start=v;S.goal=g;render();$('dSet').close();
-};
-
-/* BACKUP */
-$('exp').onclick=()=>{
- const a=document.createElement('a');
- a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(S));
- a.download='forex-journal-backup.json';a.click();
-};
-$('impB').onclick=()=>$('imp').click();
-$('imp').onchange=e=>{
- const f=e.target.files[0];if(!f)return;
- const r=new FileReader();
- r.onload=async()=>{
-  try{
-   const d=JSON.parse(r.result);
-   if(!Array.isArray(d.trades))throw new Error('Invalid backup file');
-   for(const t of d.trades){
-    const id=crypto.randomUUID(),paths=[];
-    const images=Array.isArray(t.imgs)?t.imgs:(t.img?[t.img]:[]);
-    for(const image of images){
-     if(typeof image==='string'&&image.startsWith('data:'))paths.push(await upImg(id,image,paths.length));
-    }
-    const item={...t,id,status:t.status||'Closed',exitType:t.exitType||'TP',orderSize:Number(t.orderSize||0)};
-    const{error}=await sb.from('trades').insert({...toRow(item,paths),user_id:uid});
-    if(error)throw error;
-   }
-   if(d.start!=null){
-    const{error}=await sb.from('settings').upsert({user_id:uid,start_balance:d.start,target_goal:d.goal??null});
-    if(error)throw error;
-   }
-   await refresh();$('dSet').close();
-  }catch(x){alert('Import failed: '+x.message)}
- };
- r.readAsText(f);e.target.value='';
-};
-
 /* AUTH */
 async function begin(sess){
  uid=sess.user.id;
  startMt5GoalSync();
- if(!$('mt5').classList.contains('hide'))refreshMt5(0);
- try{await refresh()}catch(x){alert('Load failed: '+x.message)}
- if(S.start===null)$('dSet').showModal();
+ selectTab('mt5');
+ await refreshMt5(0);
 }
 async function init(){
  const c=cfg();
  if(!c.url||!c.key){$('dCfg').showModal();return}
  sb=supabase.createClient(c.url,c.key);
  sb.auth.onAuthStateChange(ev=>{
-  if(ev==='PASSWORD_RECOVERY'){$('dAuth').close();$('dNew').showModal()}
+  if(ev==='SIGNED_OUT'&&uid){uid=null;stopMt5GoalSync();resetMt5();selectTab('mt5');if(!$('dAuth').open)$('dAuth').showModal()}
+  if(ev==='PASSWORD_RECOVERY'){if($('dAuth').open)$('dAuth').close();if(!$('dNew').open)$('dNew').showModal()}
  });
  const{data,error}=await sb.auth.getSession();
  if(error){alert(error.message);return}
@@ -761,7 +343,7 @@ $('outBtn').onclick=async()=>{
  stopMt5GoalSync();
  if(sb)await sb.auth.signOut();
  uid=null;resetMt5();
- S={start:null,goal:null,trades:[]};render();$('dAuth').showModal();
+ selectTab('mt5');if(!$('dAuth').open)$('dAuth').showModal();
 };
 ['dAuth','dCfg'].forEach(id=>$(id).addEventListener('cancel',e=>e.preventDefault()));
 
@@ -841,11 +423,11 @@ function mt5Group(rows){
   const t=Number(d.time_msc), k=JSON.stringify([d.symbol,d.deal_type]);
   let g=latest.get(k);
   if(mt5Deposit(d)||!Number.isFinite(t)||t<=0||!g||g.first-t>60000||t>g.first){
-   g={...d,first:t,layers:1,net:mt5DealNet(d),volume:mt5Num(d.volume),profit:mt5Num(d.profit),weighted:mt5Num(d.price)*mt5Num(d.volume),manualVolume:mt5Manual(d)?mt5Num(d.volume):0,manualWeighted:mt5Manual(d)?mt5Num(d.price)*mt5Num(d.volume):0};
+   g={...d,members:[d],first:t,layers:1,net:mt5DealNet(d),volume:mt5Num(d.volume),profit:mt5Num(d.profit),weighted:mt5Num(d.price)*mt5Num(d.volume),manualVolume:mt5Manual(d)?mt5Num(d.volume):0,manualWeighted:mt5Manual(d)?mt5Num(d.price)*mt5Num(d.volume):0};
    groups.push(g);if(!mt5Deposit(d)&&Number.isFinite(t)&&t>0)latest.set(k,g);
   }else{
    if(mt5Manual(d)){g.manualVolume+=mt5Num(d.volume);g.manualWeighted+=mt5Num(d.price)*mt5Num(d.volume)}
-   g.layers++;g.volume+=mt5Num(d.volume);g.weighted+=mt5Num(d.price)*mt5Num(d.volume);g.profit+=mt5Num(d.profit);g.net+=mt5DealNet(d);
+   g.members.push(d);g.layers++;g.volume+=mt5Num(d.volume);g.weighted+=mt5Num(d.price)*mt5Num(d.volume);g.profit+=mt5Num(d.profit);g.net+=mt5DealNet(d);
    for(const field of ['sl','tp'])if(g[field]!=='Mixed'&&mt5Num(g[field])!==mt5Num(d[field]))g[field]='Mixed';
   }
  }
@@ -854,8 +436,8 @@ function mt5Group(rows){
 async function mt5FetchAll(owner,request){
  const rows=[];let offset=0;
  while(true){
-  const r=await sb.from('mt5_sync_deals').select('ticket,time_msc,symbol,deal_type,entry_type,reason,volume,price,sl,tp,profit,commission,swap,fee',{count:'exact'})
-   .eq('user_id',owner).or('and(deal_type.in.(DEAL_TYPE_BUY,DEAL_TYPE_SELL),entry_type.eq.DEAL_ENTRY_OUT),and(deal_type.eq.DEAL_TYPE_BALANCE,profit.gt.0)').order('time_msc',{ascending:false}).order('ticket',{ascending:false}).range(offset,offset+499);
+  const r=await sb.from('mt5_sync_deals').select('ticket,position_id,broker_time,time_msc,symbol,deal_type,entry_type,reason,volume,price,sl,tp,profit,commission,swap,fee',{count:'exact'})
+   .eq('user_id',owner).order('time_msc',{ascending:false}).order('ticket',{ascending:false}).range(offset,offset+499);
   if(request!==mt5Request||uid!==owner)return [];if(r.error)throw r.error;
   const batch=r.data||[];rows.push(...batch);offset+=batch.length;if(!batch.length||offset>=r.count)break;
  }return rows;
@@ -870,7 +452,7 @@ function mt5ClearToken(){
  $('mt5Token').value='';$('mt5TokenArea').classList.add('hide');$('mt5TokenStatus').textContent='';
 }
 function resetMt5(){
- mt5Request++;mt5PageIndex=0;mt5Total=0;mt5Cur='';mt5Raw=[];$('mt5PageNet').textContent='—';$('mt5PageNet').className='';
+ mt5Request++;mt5PageIndex=0;mt5Total=0;mt5Cur='';mt5Raw=[];allDeals=[];syncedAccount=null;journalNotes=new Map();journalReady=false;journalError='';$('brokerOffset').value='';selectedDay='';calendarMonth=null;closeJournal();renderAnalytics();calendarMonth=null;$('mt5PageNet').textContent='—';$('mt5PageNet').className='';
  $('mt5Rows').replaceChildren();$('mt5Empty').classList.remove('hide');
  ['mt5Balance','mt5Deposits','mt5Count','mt5Goal'].forEach(id=>$(id).textContent='—');
  ['mt5Account','mt5Status','mt5Other','mt5Page'].forEach(id=>$(id).textContent='');
@@ -893,17 +475,20 @@ async function refreshMt5(page=0){
   if(request!==mt5Request||uid!==owner)return;
   if(a.error)throw a.error;
   const account=a.data;
+  const firstLoad=!syncedAccount&&!allDeals.length;
+  allDeals=c;syncedAccount=account;if(firstLoad){calendarMonth=null;selectedDay='';}
+  const visible=c.filter(isHistoryDeal);
   mt5Cur=account?.currency||'';
   $('mt5Account').textContent=account?.account_login?('Account '+account.account_login+' · '+account.broker_server):'No MT5 account linked yet.';
   $('mt5Status').textContent=account?.last_synced_at?'Last completed sync: '+new Date(account.last_synced_at).toLocaleString():'No completed sync yet. Select Sync Setup to begin.';
   $('mt5Balance').textContent=mt5Amount(account?.balance);
   $('mt5Currency').textContent=mt5Cur||'Account currency';
-  mt5GoalDeposit=c.filter(mt5Deposit).reduce((n,d)=>n+mt5Num(d.profit),0);
-  mt5GoalNet=c.filter(d=>!mt5Deposit(d)).reduce((n,d)=>n+mt5DealNet(d),0);
+  mt5GoalDeposit=visible.filter(mt5Deposit).reduce((n,d)=>n+mt5Num(d.profit),0);
+  mt5GoalNet=visible.filter(d=>!mt5Deposit(d)).reduce((n,d)=>n+mt5DealNet(d),0);
   mt5CurrentBalance=account?.last_synced_at?mt5GoalDeposit+mt5GoalNet:null;
   $('mt5Deposits').textContent=mt5Amount(mt5GoalDeposit);
   renderMt5Goal();
-  mt5Raw=c;renderMt5Page(page);
+  mt5Raw=visible;renderMt5Page(page);renderAnalytics();await loadReviews(owner,request);
  }catch(e){
   if(request===mt5Request&&uid===owner)$('mt5Status').textContent='MT5 load failed: '+(e.message||'Unknown error')+'. Install the SQL migration if not already installed.';
  }finally{if(request===mt5Request)$('mt5Refresh').disabled=false}
@@ -926,6 +511,7 @@ function renderMt5Page(page=0){
    const vals=[deposit?'—':(d.symbol||'—')+(d.layers>1?' ('+d.layers+' layers)':''),deposit?'Deposit':mt5Short(d.deal_type,'DEAL_TYPE_'),
     deposit?'—':d.volume,deposit?'—':d.price,deposit?'—':d.sl||'—',deposit?'—':d.tp||'—',mt5ManualPrice(d),mt5Amount(d.profit),mt5Amount(net)];
    vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'—');td.dataset.label=['Pair','Deal Type','Volume','Price','SL','TP','Manual Closed','Profit','Net'][i];if(i===7||i===8)td.className=cls(i===7?Number(d.profit):net);tr.appendChild(td)});
+   const j=document.createElement("td");j.dataset.label="Journal";if(!deposit)j.appendChild(reviewButton(d));else j.textContent="—";tr.appendChild(j);
    body.appendChild(tr);
   }
   $('mt5Empty').classList.toggle('hide',rows.length>0);
@@ -965,8 +551,162 @@ $('mt5Copy').onclick=async()=>{
  catch(e){$('mt5Token').select();$('mt5TokenStatus').textContent='Copy the selected token manually.'}
 };
 
+/* Analytics are computed solely from imported MT5 deals. */
+let allDeals=[],syncedAccount=null,journalNotes=new Map(),journalReady=false,journalError='',journalContext=null,journalEpoch=0,calendarMonth=null,selectedDay='',activeTab='mt5';
+const isTrade=d=>['DEAL_TYPE_BUY','DEAL_TYPE_SELL'].includes(d.deal_type);
+const isHistoryDeal=d=>(isTrade(d)&&d.entry_type==='DEAL_ENTRY_OUT')||(mt5Deposit(d)&&mt5Num(d.profit)>0);
+const groupTrades=()=>mt5Group(mt5Raw.filter(d=>!mt5Deposit(d)));
+const sum=(rows,fn)=>rows.reduce((a,d)=>a+fn(d),0);
+const eps=1e-8;
+function statistics(rows){
+ const wins=rows.filter(d=>d.net>eps),losses=rows.filter(d=>d.net< -eps),flat=rows.length-wins.length-losses.length;
+ const grossWin=sum(wins,d=>d.net),grossLoss=-sum(losses,d=>d.net);
+ let total=0,peak=0,drawdown=0;
+ for(const d of [...rows].reverse()){total+=d.net;peak=Math.max(peak,total);drawdown=Math.max(drawdown,peak-total);}
+ return {count:rows.length,wins:wins.length,losses:losses.length,flat,net:sum(rows,d=>d.net),rate:rows.length?100*wins.length/rows.length:null,grossWin,grossLoss,factor:grossLoss>eps?grossWin/grossLoss:grossWin>eps?Infinity:null,drawdown,avgWin:wins.length?grossWin/wins.length:null,avgLoss:losses.length?-grossLoss/losses.length:null};
+}
+function el(tag,txt,cl){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cl)n.className=cl;return n}
+function metric(parent,label,value,color=''){const r=el('div',null,'metric');r.append(el('span',label),el('b',value,color));parent.append(r)}
+function statCards(id,items){const parent=$(id);parent.replaceChildren();for(const [label,value,hint,color] of items){const c=el('div',null,'card');c.append(el('div',label,'lbl'),el('div',value,'big '+(color||'')));if(hint)c.append(el('div',hint,'hint'));parent.append(c)}}
+function pct(n){return n==null?'—':n.toFixed(1)+'%'}
+function renderPerformance(groups){
+ const s=statistics(groups);
+ statCards('perfCards',[['Net P/L',mt5Amount(s.net),'OUT deal costs included',cls(s.net)],['Win rate',pct(s.rate),s.wins+' wins · '+s.losses+' losses'],['Closed groups',String(s.count),s.flat+' breakeven'],['Profit factor',s.factor===Infinity?'∞':s.factor==null?'—':s.factor.toFixed(2),'Grouped net wins / losses']]);
+ const chart=$('winChart');chart.replaceChildren();
+ if(!s.count)chart.append(el('p','No closed trades yet.','hint'));
+ else{
+  const wrap=el('div',null,'donut-wrap'),donut=el('div',null,'donut'),center=el('div',null,'donut-center'),legend=el('div',null,'legend');
+  const w=100*s.wins/s.count,l=w+100*s.losses/s.count;
+  donut.style.background='conic-gradient(#427954 0 '+w+'%,#a63d2f '+w+'% '+l+'%,#e8e2d9 '+l+'% 100%)';
+  center.append(el('strong',pct(s.rate)),el('span','Win rate','lbl'));donut.append(center);
+  for(const [label,n] of [['Wins',s.wins],['Losses',s.losses],['Breakeven',s.flat]])legend.append(el('div',label+': '+n));
+  wrap.append(donut,legend);chart.append(wrap);
+ }
+ const stats=$('perfStats');stats.replaceChildren();
+ for(const [label,value] of [['Gross grouped wins',s.grossWin],['Gross grouped losses',-s.grossLoss],['Average win',s.avgWin],['Average loss',s.avgLoss],['Max realized P/L drawdown (amount)',s.drawdown]])metric(stats,label,mt5Amount(value));
+ const pairs=new Map();for(const g of groups){const p=g.symbol||'Unknown';if(!pairs.has(p))pairs.set(p,[]);pairs.get(p).push(g)}
+ const items=[...pairs].map(([p,gs])=>[p,statistics(gs)]).sort((a,b)=>b[1].net-a[1].net);
+ const max=Math.max(eps,...items.map(x=>Math.abs(x[1].net))),root=$('pairs');root.replaceChildren();
+ for(const [p,v] of items){const r=el('div',null,'pair-row'),left=el('div',p);left.append(el('div',v.count+' groups · '+pct(v.rate),'hint'));const track=el('div',null,'pair-track'),bar=el('i',null,cls(v.net));bar.style.width=100*Math.abs(v.net)/max+'%';track.append(bar);r.append(left,track,el('b',mt5Amount(v.net),cls(v.net)));root.append(r)}
+ if(!items.length)root.append(el('p','No closed trades yet.','hint'));
+}
+function growthData(deals){
+ let deposits=0,withdrawals=0,tradeNet=0,other=0,credit=0,balance=0;
+ const points=[{balance:0,date:''}];
+ for(const d of [...deals].reverse()){
+  const n=mt5DealNet(d);
+  if(d.deal_type==='DEAL_TYPE_CREDIT'){credit+=n;continue}
+  if(mt5Deposit(d)){const p=mt5Num(d.profit);if(p>0)deposits+=p;else withdrawals-=p;other+=n-p}
+  else if(isTrade(d))tradeNet+=n;else other+=n;
+  balance+=n;points.push({balance,date:brokerDay(d)});
+ }
+ return {deposits,withdrawals,tradeNet,other,credit,balance,points};
+}
+function renderGrowth(){
+ const g=growthData(allDeals),actual=syncedAccount?.balance==null?null:Number(syncedAccount.balance),difference=actual==null?null:actual-g.balance;
+ statCards('growthCards',[['MT5 balance',mt5Amount(actual),'Last completed sync'],['Total deposit',mt5Amount(g.deposits),'Positive balance deals'],['Total withdrawal',mt5Amount(g.withdrawals),'Negative balance deals'],['Trading net',mt5Amount(g.tradeNet),'All BUY / SELL deal costs',cls(g.tradeNet)]]);
+ const r=$('growthStats');r.replaceChildren();
+ metric(r,'Net deposits',mt5Amount(g.deposits-g.withdrawals));metric(r,'Trading net (IN, OUT and other entries)',mt5Amount(g.tradeNet),cls(g.tradeNet));metric(r,'Other balance adjustments',mt5Amount(g.other),cls(g.other));metric(r,'Credit operations (excluded)',mt5Amount(g.credit));metric(r,'Reconstructed balance',mt5Amount(g.balance));metric(r,'MT5 balance minus reconstructed',mt5Amount(difference),difference==null?'':cls(difference));
+ $('growthCaption').textContent=!allDeals.length?'No imported deals yet.':'Starts at zero and applies imported deal cash flows in chronological order. '+(difference!=null&&Math.abs(difference)>.01?'Difference from MT5 balance: '+mt5Amount(difference)+'. History may be incomplete or broker adjustments may differ. ':'')+'Horizontal axis shows deal sequence; no historical floating equity or exact deposit-adjusted return.';
+ if(activeTab==='growth')drawGrowth(g.points);
+}
+function drawGrowth(points){
+ const canvas=$('growthChart'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');if(!c)return;c.scale(dpr,dpr);c.clearRect(0,0,w,h);
+ if(points.length<2){c.fillStyle='#7a736b';c.font='13px Inter, sans-serif';c.fillText('No balance history yet',12,30);return}
+ let lo=0,hi=0;for(const p of points){lo=Math.min(lo,p.balance);hi=Math.max(hi,p.balance)}if(hi===lo){hi=lo+1}
+ const left=76,right=w-12,top=15,bottom=h-26,x=i=>left+(right-left)*i/(points.length-1),y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo);
+ c.font='11px Inter, sans-serif';c.fillStyle='#7a736b';c.strokeStyle='#e8e2d9';c.lineWidth=1;
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();c.fillText(v.toLocaleString(undefined,{maximumFractionDigits:1,notation:Math.abs(v)>=100000?'compact':'standard'}),3,yy+3)}
+ c.strokeStyle='#a8794a';c.lineWidth=2.4;c.beginPath();for(let i=0;i<points.length;i++){const xx=x(i),yy=y(points[i].balance);i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke();
+ c.fillText(points[1].date||'Start',left,h-5);c.textAlign='right';c.fillText(points.at(-1).date||'Latest',right,h-5);
+}
+function brokerDay(d){const m=String(d.broker_time||'').match(/^(\d{4})[.\/-](\d{2})[.\/-](\d{2})/);return m?m.slice(1).join('-'):''}
+function calendarKey(y,m,d){return String(y).padStart(4,'0')+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function renderCalendar(groups){
+ const dates=new Map();for(const g of groups){const day=brokerDay(g);if(day){if(!dates.has(day))dates.set(day,[]);dates.get(day).push(g)}}
+ if(!calendarMonth){const last=groups.map(brokerDay).find(Boolean);const now=new Date();calendarMonth=last?new Date(Number(last.slice(0,4)),Number(last.slice(5,7))-1,1):new Date(now.getFullYear(),now.getMonth(),1);selectedDay=last||''}
+ const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),prefix=calendarKey(y,m,1).slice(0,7),monthGroups=groups.filter(g=>brokerDay(g).startsWith(prefix));$('monthLabel').textContent=calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const mn=$('monthNet');mn.replaceChildren(el('span',monthGroups.length+' closed groups'),el('b',mt5Amount(sum(monthGroups,g=>g.net)),cls(sum(monthGroups,g=>g.net))));
+ const root=$('calendarGrid');root.replaceChildren();for(const d of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])root.append(el('div',d,'cal-label'));
+ for(let i=0;i<(new Date(y,m,1).getDay()+6)%7;i++)root.append(el('div'));
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const key=calendarKey(y,m,d),gs=dates.get(key)||[],n=sum(gs,g=>g.net),b=el('button',null,'cal-day '+(gs.length?(n>eps?'gain':n< -eps?'loss':''):'')+(key===selectedDay?' active':''));b.type='button';b.setAttribute('aria-pressed',String(key===selectedDay));b.setAttribute('aria-label',key+', '+gs.length+' groups, '+mt5Amount(n));b.append(el('strong',String(d)));if(gs.length)b.append(el('small',n.toLocaleString(undefined,{maximumFractionDigits:2}),cls(n)),el('small',gs.length+' trade'+(gs.length===1?'':'s')));b.onclick=()=>{selectedDay=key;renderCalendar(groups)};root.append(b)}
+ $('dayTitle').textContent=selectedDay||'Select a day';const dr=$('dayTrades');dr.replaceChildren();const gs=dates.get(selectedDay)||[];
+ for(const g of gs){const row=el('div',null,'trade-review'),left=el('div',g.symbol+' · '+mt5Short(g.deal_type,'DEAL_TYPE_'));left.append(el('div',g.layers+' layer(s) · '+mt5Amount(g.net),'hint'));row.append(left,reviewButton(g));dr.append(row)}
+ if(!gs.length)dr.append(el('p','No closed groups on selected date.','hint'));
+}
+function sessionData(groups,deals,offset){
+ const opening=new Map();
+ for(const d of deals){if(!isTrade(d)||d.entry_type!=='DEAL_ENTRY_IN'||!d.position_id||d.position_id==='0')continue;const old=opening.get(d.position_id);if(!old||Number(d.time_msc)<Number(old.time_msc))opening.set(d.position_id,d)}
+ const buckets=new Map(['Sydney','Tokyo','London','New York','Sydney + Tokyo','Tokyo + London','London + New York','Outside sessions','Unknown'].map(k=>[k,[]]));
+ for(const g of groups){
+  let first=null,complete=offset!==null;
+  for(const d of g.members||[g]){const entry=opening.get(d.position_id);if(!entry||Number(entry.time_msc)>Number(d.time_msc)){complete=false;break}if(!first||Number(entry.time_msc)<Number(first.time_msc))first=entry}
+  const time=complete?String(first?.broker_time||'').match(/\s(\d{2}):(\d{2})/):null;
+  let key='Unknown';if(time){const h=((Number(time[1])+Number(time[2])/60-offset)%24+24)%24,active=[];if(h>=22||h<7)active.push('Sydney');if(h<9)active.push('Tokyo');if(h>=8&&h<17)active.push('London');if(h>=13&&h<22)active.push('New York');key=active.join(' + ')||'Outside sessions'}
+  if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(g);
+ }
+ return buckets;
+}
+function renderSessions(groups){
+ const raw=$('brokerOffset').value,offset=raw.trim()===''||!Number.isFinite(Number(raw))||Number(raw)<-12||Number(raw)>14?null:Number(raw);
+ const buckets=sessionData(groups,allDeals,offset),rows=[...buckets].map(([k,g])=>[k,statistics(g)]),known=rows.filter(([k,s])=>k!=='Unknown'&&s.count),best=[...known].sort((a,b)=>b[1].net-a[1].net)[0],unknown=buckets.get('Unknown').length;
+ statCards('sessionCards',[['Best session by net',best?best[0]:'—',best?mt5Amount(best[1].net):'No classified trades'],['Classified groups',String(groups.length-unknown),'Entry session estimates'],['Unknown',String(unknown),offset==null?'Set broker UTC offset':'Missing entry records'],['Total grouped net',mt5Amount(sum(groups,g=>g.net)),'All groups, no double counting']]);
+ const r=$('sessionStats');r.replaceChildren();for(const [k,s] of rows){const row=el('div',null,'trade-review'),left=el('div',k);left.append(el('div',s.count+' groups · '+pct(s.rate)+' win rate','hint'));row.append(left,el('b',mt5Amount(s.net),cls(s.net)));r.append(row)}
+}
+function renderAnalytics(){const groups=groupTrades();renderPerformance(groups);renderGrowth();renderCalendar(groups);renderSessions(groups)}
+function selectTab(id){activeTab=id;for(const b of document.querySelectorAll('nav button')){const on=b.dataset.tab===id;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');$(b.dataset.tab).classList.toggle('hide',!on)}if(id!=='mt5')renderAnalytics()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{selectTab(b.dataset.tab);window.scrollTo(0,0)});
+$('monthPrev').onclick=()=>{if(!calendarMonth)renderCalendar(groupTrades());calendarMonth.setMonth(calendarMonth.getMonth()-1);selectedDay='';renderCalendar(groupTrades())};
+$('monthNext').onclick=()=>{if(!calendarMonth)renderCalendar(groupTrades());calendarMonth.setMonth(calendarMonth.getMonth()+1);selectedDay='';renderCalendar(groupTrades())};
+$('brokerOffset').oninput=()=>renderSessions(groupTrades());
+window.addEventListener('resize',()=>{if(activeTab==='growth')drawGrowth(growthData(allDeals).points)});
+
+/* Private reviews; never store private review data in localStorage or Cache API. */
+function tickets(d){return (d.members||[d]).map(x=>String(x.ticket)).reverse()}
+function reviewButton(d){
+ const saved=tickets(d).filter(t=>journalNotes.has(t)).length;
+ const b=el('button',saved?'Review ('+saved+')':'Add review','btn ghost sm');b.type='button';b.onclick=()=>openJournal(d);return b;
+}
+async function loadReviews(owner,request){
+ const version=++journalEpoch;const found=new Map();let offset=0;
+ try{
+  while(true){const {data,error}=await sb.from('mt5_trade_reviews').select('ticket,mood,followed_plan,discipline,notes,updated_at').eq('user_id',owner).order('ticket').range(offset,offset+499);if(error)throw error;if(uid!==owner||version!==journalEpoch||request!==mt5Request)return;for(const row of data||[])found.set(String(row.ticket),row);if(!data||data.length<500)break;offset+=data.length}
+  journalNotes=found;journalReady=true;journalError='';
+ }catch(e){if(uid!==owner||version!==journalEpoch||request!==mt5Request)return;journalReady=false;journalError='Reviews unavailable. Run the V2 SQL migration and refresh. '+(e.message||'')}
+ if(uid===owner&&version===journalEpoch&&request===mt5Request){renderMt5Page(mt5PageIndex);renderCalendar(groupTrades());if(journalContext&&$('journalDialog').open&&$('journalSave').disabled)fillJournal()}
+}
+function closeJournal(){journalEpoch++;$('journalAnchor').disabled=false;journalContext=null;if($('journalDialog').open)$('journalDialog').close();$('journalAnchor').replaceChildren();$('journalNotes').value='';$('journalMood').value='';$('journalPlan').value='';$('journalRating').value='';$('journalStatus').textContent='';$('journalTrade').textContent=''}
+function fillJournal(){
+ const item=journalNotes.get($('journalAnchor').value);$('journalMood').value=item?.mood||'';$('journalPlan').value=item?.followed_plan||'';$('journalRating').value=item?.discipline||'';$('journalNotes').value=item?.notes||'';
+ $('journalStatus').textContent=journalReady?'':journalError||'Loading reviews. Refresh History if this persists.';
+ $('journalAnchor').disabled=false;$('journalSave').disabled=!journalReady;$('journalDelete').disabled=!journalReady||!item;
+}
+function openJournal(d){
+ if(!uid)return;const ts=tickets(d);journalContext={owner:uid,tickets:ts};const sel=$('journalAnchor');sel.replaceChildren();for(const t of ts){const option=el('option',t+(journalNotes.has(t)?' · saved review':''));option.value=t;sel.append(option)}
+ sel.value=ts.find(t=>journalNotes.has(t))||ts[0];$('journalTrade').textContent=(d.symbol||'Trade')+' · '+(d.layers||1)+' layer(s) · '+mt5Amount(d.net??mt5DealNet(d));fillJournal();$('journalDialog').showModal();
+}
+$('journalAnchor').onchange=fillJournal;
+$('journalClose').onclick=()=>$('journalDialog').close();
+$('journalDialog').addEventListener('close',()=>{journalContext=null;$('journalNotes').value=''});
+async function saveReview(remove){
+ const context=journalContext,owner=uid,ticket=$('journalAnchor').value;if(!context||context.owner!==owner||!context.tickets.includes(ticket)||!journalReady)return;
+ if(remove&&!confirm('Delete this review? MT5 history will be kept.'))return;
+ const data={user_id:owner,ticket,mood:$('journalMood').value||null,followed_plan:$('journalPlan').value||null,discipline:Number($('journalRating').value)||null,notes:$('journalNotes').value,updated_at:new Date().toISOString()};
+ $('journalSave').disabled=true;$('journalDelete').disabled=true;$('journalAnchor').disabled=true;$('journalStatus').textContent='Saving…';journalEpoch++;
+ try{
+  const r=remove?await sb.from('mt5_trade_reviews').delete().eq('user_id',owner).eq('ticket',ticket):await sb.from('mt5_trade_reviews').upsert(data,{onConflict:'user_id,ticket'});if(r.error)throw r.error;
+  if(uid!==owner)return;
+  if(remove)journalNotes.delete(ticket);else journalNotes.set(ticket,data);
+  if(journalContext===context&&$('journalDialog').open)$('journalDialog').close();
+  renderMt5Page(mt5PageIndex);renderCalendar(groupTrades());
+ }catch(e){if(uid===owner&&journalContext===context)$('journalStatus').textContent='Failed: '+(e.message||'Unknown error')}
+ finally{if(uid===owner){$('journalAnchor').disabled=false;$('journalSave').disabled=!journalReady;$('journalDelete').disabled=!journalNotes.has($('journalAnchor').value)}}
+}
+$('journalForm').onsubmit=e=>{e.preventDefault();saveReview(false)};
+$('journalDelete').onclick=()=>saveReview(true);
+
 resetMt5();
-render();
 init();
 </script>
 <!-- PWA registration is independent of the existing trading and authentication logic. -->
