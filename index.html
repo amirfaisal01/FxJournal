@@ -36,6 +36,8 @@ nav button.on{background:var(--ink);color:white}
 .hero{background:linear-gradient(135deg,#151311,#3a2b1e);color:white;border:0}
 .lbl{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--mute)}
 .hero .lbl{color:var(--wood2)}
+.hero .hint{color:var(--wood2)}
+.hero .btn.ghost{color:white;border-color:var(--wood2)}
 .big{font-size:36px;line-height:1.2;margin-top:4px}
 .pos{color:var(--pos)}.neg{color:var(--neg)}
 .hero .pos{color:#9fd8ac}.hero .neg{color:#f0a495}
@@ -172,8 +174,8 @@ nav{max-width:100%;flex-wrap:wrap}
  <div class="grid g4 mt5-cards">
   <div class="card hero"><div class="lbl">MT5 Balance · Last sync</div><div class="big" id="mt5Balance">—</div><div class="lbl" id="mt5Currency">Account currency</div></div>
   <div class="card hero"><div class="lbl">Total Deposit</div><div class="big" id="mt5Deposits">—</div><div class="lbl">Imported history</div></div>
-  <div class="card"><div class="lbl">Target Goals</div><div class="big" id="mt5Goal">—</div><progress id="mt5GoalProgress" max="100" value="0" style="width:100%"></progress><div class="hint" id="mt5GoalHint">Set a balance target</div><button class="btn ghost sm" id="mt5GoalEdit" style="margin-top:8px">Set target</button></div>
-  <div class="card"><div class="lbl">Displayed Records</div><div class="big" id="mt5Count">—</div><div class="hint" id="mt5Other"></div></div>
+  <div class="card hero"><div class="lbl">Target Goals</div><div class="big" id="mt5Goal">—</div><progress id="mt5GoalProgress" max="100" value="0" style="width:100%"></progress><div class="hint" id="mt5GoalHint">Set a balance target</div><button class="btn ghost sm" id="mt5GoalEdit" style="margin-top:8px">Set target</button></div>
+  <div class="card hero"><div class="lbl">Displayed Records</div><div class="big" id="mt5Count">—</div><div class="hint" id="mt5Other"></div></div>
  </div>
  <div class="card scroll">
   <div class="hint" style="margin-bottom:10px">Closed deals (OUT) and positive deposits only. Net includes costs recorded on each deal. Separate from manually logged trades.</div>
@@ -740,7 +742,7 @@ function renderMt5Goal(){
  $('mt5Goal').textContent=valid&&mt5CurrentBalance!=null?mt5Amount(mt5CurrentBalance)+' / '+mt5Amount(target):valid?mt5Amount(target):'—';
  $('mt5GoalProgress').value=Math.max(0,Math.min(100,pct));
  $('mt5GoalHint').textContent=mt5CurrentBalance==null?'Awaiting history sync':(mt5GoalNet>0?'+':'')+mt5Amount(mt5GoalNet)+(mt5GoalDeposit>0?' ('+(100*mt5GoalNet/mt5GoalDeposit).toFixed(2)+'%)':'')+(valid?' | '+pct.toFixed(2)+'% achieved | '+mt5Amount(Math.max(0,target-mt5CurrentBalance))+' remaining':' | Set a balance target');
- $('mt5GoalHint').style.color=mt5GoalNet<0?'#dc2626':mt5GoalNet>0?'#16a34a':'';
+ $('mt5GoalHint').style.color=mt5GoalNet<0?'#f0a495':mt5GoalNet>0?'#9fd8ac':'';
  $('mt5GoalProgress').style.accentColor=mt5GoalNet<0?'#dc2626':'#16a34a';
 }
 $('mt5GoalEdit').onclick=()=>{if(!uid)return;try{const old=localStorage.getItem(mt5GoalKey())||'';const raw=prompt('Enter target MT5 balance (0 to clear)',old);if(raw===null)return;const n=Number(raw);if(!raw.trim()||!Number.isFinite(n)||n<0){alert('Enter a valid non-negative amount.');return}if(n===0)localStorage.removeItem(mt5GoalKey());else localStorage.setItem(mt5GoalKey(),String(n));renderMt5Goal()}catch(e){alert('Unable to save target on this device.')}};
