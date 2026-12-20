@@ -287,7 +287,7 @@ body.period-pending #psychology> :not(.panel-head){visibility:hidden}
  <div class="panel-head"><h2>Trading Psychology</h2><span class="hint">Selected account · Selected date range</span></div>
  <p class="hint" id="psychStatus" role="status"></p>
  <div id="psychCards" class="grid g4 v2stats"></div>
- <section class="card"><h2>Psychology Insights</h2><div id="psychInsights"></div><p class="hint">Rule-based observations from reviewed groups only. Minimum 5 groups per category for comparative insights; association is not causation.</p></section>
+ <section class="card"><h2>Psychology Insights</h2><div id="psychInsights"></div><p class="hint">Rule-based observations from reviewed groups only. Observations appear from the first review. Small samples are preliminary; association is not causation.</p></section>
  <div class="grid g2 psych-grid">
   <section class="card"><h2>Performance by Emotion</h2><div id="psychEmotion"></div></section>
   <section class="card"><h2>Performance by Strategy</h2><div id="psychStrategy"></div></section>
@@ -1019,7 +1019,7 @@ function psychAnalytics(groups,notes){
   const value=Number(r.discipline);if(Number.isInteger(value)&&value>=1&&value<=5){rated++;score+=value;add(discipline,String(value)+'/5',g)}
  }
  const rows=map=>[...map].map(([name,gs])=>({name,...statistics(gs)})).sort((a,b)=>b.count-a.count||b.net-a.net||a.name.localeCompare(b.name));
- return {count:groups.length,reviewed:reviewed.length,net:sum(reviewed,g=>g.net),avgDiscipline:rated?score/rated:null,rated,emotion:rows(emotion),strategy:rows(strategy),mistakes:rows(mistakes),plan:rows(plan),discipline:rows(discipline)};
+ return {count:groups.length,reviewed:reviewed.length,reviewStats:statistics(reviewed),net:sum(reviewed,g=>g.net),avgDiscipline:rated?score/rated:null,rated,emotion:rows(emotion),strategy:rows(strategy),mistakes:rows(mistakes),plan:rows(plan),discipline:rows(discipline)};
 }
 function psychTable(id,rows){
  const root=$(id);root.replaceChildren();
@@ -1028,15 +1028,24 @@ function psychTable(id,rows){
  for(const r of rows){const row=el('div',null,'psych-row');row.append(el('strong',r.name),el('span',String(r.count)),el('span',pct(r.rate)),el('b',(r.net>0?'+':'')+mt5Amount(r.net),cls(r.net)));root.append(row)}
 }
 function psychInsights(a){
- const result=[],enough=rows=>rows.filter(x=>x.count>=5);
- for(const [title,rows] of [['Best reviewed emotion',a.emotion],['Best reviewed strategy',a.strategy]]){
-  const eligible=enough(rows).sort((x,y)=>y.rate-x.rate||y.net-x.net);
-  if(eligible.length>=2){const best=eligible[0];result.push([title,best.name+' · '+pct(best.rate)+' win rate across '+best.count+' groups. Net '+mt5Amount(best.net)+'.'])}
+ const result=[];
+ const sample=n=> (n<5?'Preliminary observation':n<10?'Emerging pattern':n<30?'Descriptive pattern':'Larger sample')+' | '+n+' group(s).';
+ const describe=r=>r.name+' | Net '+mt5Amount(r.net)+' | '+pct(r.rate)+' win rate. '+sample(r.count);
+ if(!a.reviewed)return result;
+ const t=a.reviewStats;
+ result.push(['Overall reviewed performance',t.wins+' wins, '+t.losses+' losses, '+t.flat+' flat across '+t.count+' reviewed groups. Win rate '+pct(t.rate)+'. Net '+mt5Amount(t.net)+'. '+sample(t.count)]);
+ for(const [label,rows] of [['emotion',a.emotion],['strategy',a.strategy]]){
+  const positive=rows.filter(r=>r.net>0).sort((x,y)=>y.net-x.net)[0];
+  const negative=rows.filter(r=>r.net<0).sort((x,y)=>x.net-y.net)[0];
+  if(positive)result.push(['Highest observed net profit by '+label,describe(positive)]);
+  if(negative)result.push(['Largest observed net loss by '+label,describe(negative)]);
+  if(!positive&&!negative&&rows.length)result.push(['Reviewed '+label,describe(rows[0])]);
  }
- const costly=enough(a.mistakes).filter(x=>x.net<0).sort((x,y)=>x.net-y.net)[0];
- if(costly)result.push(['Mistake associated with losses',costly.name+' appears on '+costly.count+' groups with combined net '+mt5Amount(costly.net)+'. Tags may overlap.']);
- const yes=a.plan.find(x=>x.name==='Followed'&&x.count>=5),no=a.plan.find(x=>x.name==='Not followed'&&x.count>=5);
- if(yes&&no)result.push(['Plan adherence comparison','Followed: '+pct(yes.rate)+' win rate ('+yes.count+' groups); not followed: '+pct(no.rate)+' ('+no.count+' groups).']);
+ const costly=a.mistakes.filter(r=>r.net<0).sort((x,y)=>x.net-y.net)[0];
+ if(costly)result.push(['Mistake associated with losses',describe(costly)+' Tags may overlap.']);
+ else if(a.mistakes.length)result.push(['Most recorded mistake',describe([...a.mistakes].sort((x,y)=>y.count-x.count)[0])+' Tags may overlap.']);
+ if(a.plan.length)result.push(['Plan adherence observations',a.plan.map(describe).join(' | ')]);
+ if(a.rated)result.push(['Discipline observations','Average '+a.avgDiscipline.toFixed(2)+' / 5. '+sample(a.rated)+' '+a.discipline.map(describe).join(' | ')]);
  return result;
 }
 function renderPsychology(groups){
@@ -1046,7 +1055,7 @@ function renderPsychology(groups){
  statCards('psychCards',[['Reviewed groups',String(a.reviewed)+' / '+a.count,'One review per group'],['Review coverage',a.count?pct(100*a.reviewed/a.count):'—','Selected period'],['Reviewed net P/L',mt5Amount(a.net),'OUT deal costs',cls(a.net)],['Average discipline',a.avgDiscipline==null?'—':a.avgDiscipline.toFixed(2)+' / 5',a.rated+' rated groups']]);
  for(const [id,rows] of [['psychEmotion',a.emotion],['psychStrategy',a.strategy],['psychMistakes',a.mistakes],['psychPlan',a.plan],['psychDiscipline',a.discipline]])psychTable(id,rows);
  const insights=$('psychInsights');insights.replaceChildren();const entries=psychInsights(a);
- if(!entries.length)insights.append(el('p','Not enough reviewed groups for comparisons yet. Review more trades to unlock meaningful observations.','hint'));
+ if(!entries.length)insights.append(el('p','No reviewed groups in this account and date range yet. Add a review to see observations.','hint'));
  for(const [title,copy] of entries){const card=el('div',null,'psych-insight');card.append(el('strong',title),el('p',copy));insights.append(card)}
  const list=$('psychReviewList');list.replaceChildren();
  const filtered=groups.filter(g=>psychFilter==='all'||(psychFilter==='reviewed')===!!psychPrimary(g,journalNotes));
