@@ -103,6 +103,38 @@ nav{max-width:100%;flex-wrap:wrap}
 #mt5 table{min-width:760px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:600px){nav button{padding:9px 15px}}
+
+/* Responsive journal layout */
+body{background:#faf8f5;-webkit-tap-highlight-color:transparent}
+.wrap{padding-bottom:max(32px,env(safe-area-inset-bottom))}
+section{margin-top:18px}.card{min-width:0}.grid>*{min-width:0}
+.big{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mt5-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mt5-cards .big{font-family:Inter,sans-serif;font-size:clamp(18px,2vw,26px);font-weight:600;letter-spacing:-.6px;margin:9px 0}
+.mt5-cards .hero{background:linear-gradient(145deg,#201a16,#493323);box-shadow:0 8px 20px #34231420}
+#mt5GoalProgress{height:7px;appearance:none;border:0;border-radius:20px;overflow:hidden;background:#ffffff24;accent-color:#c9a77c}
+#mt5GoalProgress::-webkit-progress-bar{background:#ffffff24}
+#mt5 .metric{align-items:center;gap:14px}#mt5PageNet{white-space:nowrap;font-variant-numeric:tabular-nums}
+#mt5 table{margin-top:12px}#mt5 tbody tr:hover{background:#fcfaf6}
+.btn:focus-visible,nav button:focus-visible{outline:2px solid var(--wood);outline-offset:3px}
+@media(max-width:850px){.mt5-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .wrap{padding: max(18px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ header{gap:14px}header h1{font-size:36px;line-height:1.1}header>.actions{width:100%;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
+ .btn,.btn.sm,nav button{min-height:44px;padding:9px 12px;font-size:12px}nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:16px 0}nav button{padding:8px 4px;white-space:nowrap}
+ .grid,.analytics{gap:10px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.analytics{grid-template-columns:minmax(0,1fr)}
+ .card{padding:13px;border-radius:15px}.lbl{font-size:10px;letter-spacing:.7px}.big{font-size:26px}.mt5-cards{margin:10px 0}.mt5-cards .big{font-size:20px}.mt5-cards .hero:nth-child(3){grid-column:1/-1;grid-row:2}.mt5-cards .hero:nth-child(4){grid-column:1/-1}.mt5-cards .hero:nth-child(4) .big{display:inline-block;margin:5px 0}.mt5-cards .hero:nth-child(4) .hint{margin:0}
+ .mt5-top .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.mt5-top h2{font-size:25px}#mt5Status:empty{display:none}
+ #mt5 .scroll{overflow:visible}#mt5 table{display:block;min-width:0;width:100%;margin:12px 0}#mt5 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#mt5 tbody{display:grid;gap:10px}
+ #mt5 tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;border:1px solid var(--line);border-radius:12px;padding:10px;background:white}
+ #mt5 td{display:flex;flex-direction:column;gap:3px;padding:7px 0;white-space:normal;overflow-wrap:anywhere;font-size:13px;font-weight:500;border-bottom:1px solid #f3eee6}
+ #mt5 td:before{content:attr(data-label);font-size:10px;font-weight:400;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+ #mt5 td:first-child{font-weight:600;font-size:15px}#mt5 td:nth-child(2){text-align:right}#mt5 td:nth-child(7){grid-column:1/-1}#mt5 td:nth-child(8),#mt5 td:nth-child(9){border:0;font-weight:600;font-size:15px}#mt5 td:nth-child(9){text-align:right}
+ #mt5 .metric{background:var(--soft);padding:12px!important;border-radius:10px;font-size:12px}#mt5 .metric b{font-size:14px}.mt5-footer .actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.mt5-footer .hint{margin:0}
+ input,select,textarea{font-size:16px}dialog{max-height:90dvh}.dlg{padding:16px;max-height:88dvh}form .row{grid-template-columns:repeat(2,minmax(0,1fr))}.bar .btn{flex:1}.donut-wrap{min-height:125px}
+}
+@media(max-width:360px){.mt5-cards .big{font-size:17px}.card{padding:10px}.btn{padding:8px}.donut-wrap{gap:10px}}
+
 </style>
 </head>
 <body>
@@ -843,7 +875,7 @@ function renderMt5Page(page=0){
    const deposit=d.deal_type==='DEAL_TYPE_BALANCE';
    const vals=[deposit?'—':(d.symbol||'—')+(d.layers>1?' ('+d.layers+' layers)':''),deposit?'Deposit':mt5Short(d.deal_type,'DEAL_TYPE_'),
     deposit?'—':d.volume,deposit?'—':d.price,deposit?'—':d.sl||'—',deposit?'—':d.tp||'—',mt5ManualPrice(d),mt5Amount(d.profit),mt5Amount(net)];
-   vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'—');if(i===7||i===8)td.className=cls(i===7?Number(d.profit):net);tr.appendChild(td)});
+   vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'—');td.dataset.label=['Pair','Deal Type','Volume','Price','SL','TP','Manual Closed','Profit','Net'][i];if(i===7||i===8)td.className=cls(i===7?Number(d.profit):net);tr.appendChild(td)});
    body.appendChild(tr);
   }
   $('mt5Empty').classList.toggle('hide',rows.length>0);
