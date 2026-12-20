@@ -244,7 +244,7 @@ header>.actions{display:flex;width:auto}
 <div id="converter" class="hide v2panel">
  <div class="panel-head"><h2>Currency Converter</h2><span class="hint">USD / MYR</span></div>
  <section class="card"><div class="fx-grid"><div><label for="fxMode">Exchange rate mode</label><select id="fxMode"><option value="auto">Auto rate</option><option value="manual">Manual rate</option></select></div><div><label for="fxRate">1 USD = MYR</label><input id="fxRate" type="number" min="0.000001" step="any" placeholder="e.g. 4.20" readonly></div></div><div class="fx-actions"><button class="btn ghost" id="fxRefresh">Refresh rate</button></div><p id="fxStatus" class="hint" role="status">Open Converter to fetch the latest published rate.</p><p id="fxInverse" class="hint"></p></section>
- <section class="card"><div class="fx-grid"><div><label for="fxDirection">Convert</label><select id="fxDirection"><option value="USD">USD to MYR</option><option value="MYR">MYR to USD</option></select></div><div><label for="fxAmount">Amount</label><input id="fxAmount" type="number" step="any" value="100"></div></div><div class="fx-actions"><button class="btn ghost" id="fxSwap">Swap currencies</button><button class="btn wood" id="fxUseNet">Use Trading Net</button></div><p id="fxNet" class="hint"></p></section>
+ <section class="card"><div class="fx-grid"><div><label for="fxDirection">Convert</label><select id="fxDirection"><option value="USD">USD to MYR</option><option value="MYR">MYR to USD</option></select></div><div><label for="fxAmount">Amount</label><input id="fxAmount" type="number" step="any" value="100"></div></div><div class="fx-actions"><button class="btn ghost" id="fxSwap">Swap currencies</button><button class="btn wood" id="fxUseNet">Use Trading Net</button></div><p id="fxNet" class="hint"></p><button type="button" class="btn wood" id="fxCalculate" style="width:100%;margin-top:12px">Calculate</button></section>
  <section class="card fx-result"><div class="lbl">Converted amount</div><div id="fxResult" class="big" aria-live="polite">—</div><p class="hint">Indicative exchange rate only. Actual broker or bank conversion may differ.</p></section>
 </div>
 </div>
@@ -680,7 +680,8 @@ function renderSessions(groups){
 let fxAutoRate=null,fxRateDate='',fxFetchedAt=0,fxRequest=0,fxBusy=false,fxError='';
 function fxConvert(amount,rate,from){return from==='USD'?amount*rate:amount/rate}
 function fxMoney(n,c){return new Intl.NumberFormat('en-MY',{style:'currency',currency:c,currencyDisplay:'code'}).format(n)}
-function renderConverter(){
+let fxCalculatedKey=null;
+function renderConverter(calculate=false){
  const manual=$('fxMode').value==='manual',rate=manual?Number($('fxRate').value):fxAutoRate,from=$('fxDirection').value,to=from==='USD'?'MYR':'USD',raw=$('fxAmount').value;
  $('fxRate').readOnly=!manual;$('fxRefresh').disabled=manual||fxBusy;
  if(!manual)$('fxRate').value=fxAutoRate??'';
@@ -688,7 +689,11 @@ function renderConverter(){
  const valid=Number.isFinite(rate)&&rate>0;
  $('fxInverse').textContent=valid?'1 MYR = '+(1/rate).toFixed(6)+' USD':'';
  const result=valid&&raw.trim()!==''?fxConvert(Number(raw),rate,from):NaN;
- $('fxResult').textContent=Number.isFinite(result)?fxMoney(result,to):'—';
+ const key=JSON.stringify([from,raw,rate,manual]);
+ if(calculate===true)fxCalculatedKey=Number.isFinite(result)?key:null;
+ if(fxCalculatedKey!==key)fxCalculatedKey=null;
+ $('fxCalculate').disabled=!Number.isFinite(result);
+ $('fxResult').textContent=fxCalculatedKey===key?fxMoney(result,to):'—';
  const currency=String(mt5Cur||'').toUpperCase(),available=!!syncedAccount&&['USD','MYR'].includes(currency);
  $('fxUseNet').disabled=!available;$('fxNet').textContent=available?'Trading Net: '+fxMoney(growthData(allDeals).tradeNet,currency)+' · all BUY/SELL deal costs': 'Trading Net requires a synced USD or MYR account.';
 }
@@ -700,6 +705,7 @@ async function fetchFxRate(){
  catch(e){if(request===fxRequest)fxError='Unable to fetch exchange rate.'}
  finally{clearTimeout(timer);if(request===fxRequest){fxBusy=false;renderConverter()}}
 }
+$('fxCalculate').onclick=()=>renderConverter(true);
 $('fxMode').onchange=()=>{renderConverter();if($('fxMode').value==='auto')fetchFxRate()};
 $('fxRate').oninput=renderConverter;$('fxAmount').oninput=renderConverter;$('fxDirection').onchange=renderConverter;
 $('fxRefresh').onclick=fetchFxRate;$('fxSwap').onclick=()=>{$('fxDirection').value=$('fxDirection').value==='USD'?'MYR':'USD';renderConverter()};
