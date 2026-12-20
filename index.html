@@ -180,7 +180,7 @@ nav{max-width:100%;flex-wrap:wrap}
   <div class="actions" style="margin-bottom:12px"><button class="btn sm" id="mt5Grouped" aria-pressed="true">Grouped</button><button class="btn ghost sm" id="mt5Individual" aria-pressed="false">Individual</button></div>
   <div class="hint" id="mt5GroupingHint"></div>
   <table>
-   <thead><tr><th>Pair</th><th>Deal Type</th><th>Volume</th><th>Price</th><th>SL</th><th>TP</th><th>Profit</th><th>Net</th></tr></thead>
+   <thead><tr><th>Pair</th><th>Deal Type</th><th>Volume</th><th>Price</th><th>SL</th><th>TP</th><th>Manual Closed</th><th>Profit</th><th>Net</th></tr></thead>
    <tbody id="mt5Rows"></tbody>
   </table>
   <div class="metric" style="padding:12px 0;border-bottom:1px solid var(--line)"><span>Total Profit/Loss (this page, net, excluding deposits)</span><b id="mt5PageNet">—</b></div>
@@ -736,15 +736,21 @@ let mt5Raw=[],mt5Grouped=true;
 const mt5Num=v=>Number(v)||0;
 const mt5DealNet=d=>['profit','commission','swap','fee'].reduce((n,k)=>n+mt5Num(d[k]),0);
 const mt5Deposit=d=>d.deal_type==='DEAL_TYPE_BALANCE';
+const mt5Manual=d=>!mt5Deposit(d)&&d.entry_type==='DEAL_ENTRY_OUT'&&['DEAL_REASON_CLIENT','DEAL_REASON_MOBILE','DEAL_REASON_WEB'].includes(d.reason);
+function mt5ManualPrice(d){
+ if(d.manualVolume!==undefined)return d.manualVolume>0?Number((d.manualWeighted/d.manualVolume).toFixed(8)):'—';
+ return mt5Manual(d)?d.price:'—';
+}
 function mt5Group(rows){
  const groups=[],latest=new Map();
  for(const d of rows){
   const t=Number(d.time_msc), k=JSON.stringify([d.symbol,d.deal_type]);
   let g=latest.get(k);
   if(mt5Deposit(d)||!Number.isFinite(t)||t<=0||!g||g.first-t>60000||t>g.first){
-   g={...d,first:t,layers:1,net:mt5DealNet(d),volume:mt5Num(d.volume),profit:mt5Num(d.profit),weighted:mt5Num(d.price)*mt5Num(d.volume)};
+   g={...d,first:t,layers:1,net:mt5DealNet(d),volume:mt5Num(d.volume),profit:mt5Num(d.profit),weighted:mt5Num(d.price)*mt5Num(d.volume),manualVolume:mt5Manual(d)?mt5Num(d.volume):0,manualWeighted:mt5Manual(d)?mt5Num(d.price)*mt5Num(d.volume):0};
    groups.push(g);if(!mt5Deposit(d)&&Number.isFinite(t)&&t>0)latest.set(k,g);
   }else{
+   if(mt5Manual(d)){g.manualVolume+=mt5Num(d.volume);g.manualWeighted+=mt5Num(d.price)*mt5Num(d.volume)}
    g.layers++;g.volume+=mt5Num(d.volume);g.weighted+=mt5Num(d.price)*mt5Num(d.volume);g.profit+=mt5Num(d.profit);g.net+=mt5DealNet(d);
    for(const field of ['sl','tp'])if(g[field]!=='Mixed'&&mt5Num(g[field])!==mt5Num(d[field]))g[field]='Mixed';
   }
@@ -754,7 +760,7 @@ function mt5Group(rows){
 async function mt5FetchAll(owner,request){
  const rows=[];let offset=0;
  while(true){
-  const r=await sb.from('mt5_sync_deals').select('ticket,time_msc,symbol,deal_type,entry_type,volume,price,sl,tp,profit,commission,swap,fee',{count:'exact'})
+  const r=await sb.from('mt5_sync_deals').select('ticket,time_msc,symbol,deal_type,entry_type,reason,volume,price,sl,tp,profit,commission,swap,fee',{count:'exact'})
    .eq('user_id',owner).or('and(deal_type.in.(DEAL_TYPE_BUY,DEAL_TYPE_SELL),entry_type.eq.DEAL_ENTRY_OUT),and(deal_type.eq.DEAL_TYPE_BALANCE,profit.gt.0)').order('time_msc',{ascending:false}).order('ticket',{ascending:false}).range(offset,offset+499);
   if(request!==mt5Request||uid!==owner)return [];if(r.error)throw r.error;
   const batch=r.data||[];rows.push(...batch);offset+=batch.length;if(!batch.length||offset>=r.count)break;
@@ -810,7 +816,7 @@ function renderMt5Page(page=0){
  mt5Total=all.length;page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(mt5Total/MT5_PAGE_SIZE)-1)));mt5PageIndex=page;
  $('mt5Count').textContent=mt5Total.toLocaleString();
  $('mt5Other').textContent=mt5Grouped?'Grouped OUT deals and deposits':'Individual OUT deals and deposits';
- $('mt5GroupingHint').textContent=mt5Grouped?'Same pair and closing direction within 60 seconds of the latest close. Groups are estimates.':'Each closing deal is shown separately.';
+ $('mt5GroupingHint').textContent=mt5Grouped?'Same pair and closing direction within 60 seconds of the latest close. Groups are estimates. Manual Closed averages only manually closed volume.':'Each closing deal is shown separately.';
  for(const [id,on] of [['mt5Grouped',mt5Grouped],['mt5Individual',!mt5Grouped]]){$(id).classList.toggle('ghost',!on);$(id).setAttribute('aria-pressed',String(on))}
  const rows=all.slice(page*MT5_PAGE_SIZE,(page+1)*MT5_PAGE_SIZE);
  const pageNet=rows.filter(d=>!mt5Deposit(d)).reduce((n,d)=>n+(d.net??mt5DealNet(d)),0);
@@ -821,8 +827,8 @@ function renderMt5Page(page=0){
    const net=d.net??mt5DealNet(d);
    const deposit=d.deal_type==='DEAL_TYPE_BALANCE';
    const vals=[deposit?'—':(d.symbol||'—')+(d.layers>1?' ('+d.layers+' layers)':''),deposit?'Deposit':mt5Short(d.deal_type,'DEAL_TYPE_'),
-    deposit?'—':d.volume,deposit?'—':d.price,deposit?'—':d.sl||'—',deposit?'—':d.tp||'—',mt5Amount(d.profit),mt5Amount(net)];
-   vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'—');if(i===6||i===7)td.className=cls(i===6?Number(d.profit):net);tr.appendChild(td)});
+    deposit?'—':d.volume,deposit?'—':d.price,deposit?'—':d.sl||'—',deposit?'—':d.tp||'—',mt5ManualPrice(d),mt5Amount(d.profit),mt5Amount(net)];
+   vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'—');if(i===7||i===8)td.className=cls(i===7?Number(d.profit):net);tr.appendChild(td)});
    body.appendChild(tr);
   }
   $('mt5Empty').classList.toggle('hide',rows.length>0);
