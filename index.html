@@ -233,7 +233,7 @@ header>.actions{display:flex;width:auto}
 </div>
 <div id="sessions" class="hide v2panel">
  <div class="panel-head"><h2>Trading Sessions</h2><span class="hint">Estimated entry session · All grouped trades</span></div>
- <section class="card"><label for="brokerOffset">Broker server UTC offset (hours)</label><input id="brokerOffset" type="number" min="-12" max="14" step="0.5" placeholder="Enter offset, e.g. 2"><p class="hint">Check the broker server clock against UTC. A fixed offset is used for all dates; DST and historical offset changes are not adjusted. Sessions use fixed UTC windows; overlaps are shown separately.</p></section>
+ <section class="card"><label for="brokerOffset">Broker server UTC offset (hours)</label><select id="brokerOffsetMode"><option value="auto">JustMarkets Auto (GMT+2 / GMT+3)</option><option value="manual">Manual offset</option></select><input id="brokerOffset" class="hide" type="number" min="-12" max="14" step="0.5" placeholder="Enter offset, e.g. 2"><p class="hint">Auto assumes US daylight saving dates for JustMarkets historical server time. Manual mode uses a fixed offset. Session windows remain fixed in UTC; overlaps are shown separately.</p></section>
  <div id="sessionCards" class="grid g4 v2stats"></div>
  <section class="card"><h2>Session results</h2><div id="sessionStats"></div><p class="hint">Based on earliest matched IN deal for a group's positions, not exact entry times of every layer. Missing entry records are classified as Unknown. Tokyo 00–09, London 08–17, New York 13–22 UTC; Sydney 22–07 UTC.</p></section>
 </div>
@@ -452,7 +452,7 @@ function mt5ClearToken(){
  $('mt5Token').value='';$('mt5TokenArea').classList.add('hide');$('mt5TokenStatus').textContent='';
 }
 function resetMt5(){
- mt5Request++;mt5PageIndex=0;mt5Total=0;mt5Cur='';mt5Raw=[];allDeals=[];syncedAccount=null;journalNotes=new Map();journalReady=false;journalError='';$('brokerOffset').value='';selectedDay='';calendarMonth=null;closeJournal();renderAnalytics();calendarMonth=null;$('mt5PageNet').textContent='—';$('mt5PageNet').className='';
+ mt5Request++;mt5PageIndex=0;mt5Total=0;mt5Cur='';mt5Raw=[];allDeals=[];syncedAccount=null;journalNotes=new Map();journalReady=false;journalError='';$('brokerOffset').value='';$('brokerOffsetMode').value='auto';$('brokerOffset').classList.add('hide');selectedDay='';calendarMonth=null;closeJournal();renderAnalytics();calendarMonth=null;$('mt5PageNet').textContent='—';$('mt5PageNet').className='';
  $('mt5Rows').replaceChildren();$('mt5Empty').classList.remove('hide');
  ['mt5Balance','mt5Deposits','mt5Count','mt5Goal'].forEach(id=>$(id).textContent='—');
  ['mt5Account','mt5Status','mt5Other','mt5Page'].forEach(id=>$(id).textContent='');
@@ -635,6 +635,17 @@ function renderCalendar(groups){
  for(const g of gs){const row=el('div',null,'trade-review'),left=el('div',g.symbol+' · '+mt5Short(g.deal_type,'DEAL_TYPE_'));left.append(el('div',g.layers+' layer(s) · '+mt5Amount(g.net),'hint'));row.append(left,reviewButton(g));dr.append(row)}
  if(!gs.length)dr.append(el('p','No closed groups on selected date.','hint'));
 }
+function justMarketsOffset(value){
+ const m=String(value||'').match(/^(\d{4})[.\/-](\d{2})[.\/-](\d{2})[ T](\d{2}):(\d{2})/);
+ if(!m)return null;
+ const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),h=Number(m[4]),minute=Number(m[5]);
+ const t=Date.UTC(y,mo-1,d,h,minute),date=new Date(t);
+ if(date.getUTCFullYear()!==y||date.getUTCMonth()!==mo-1||date.getUTCDate()!==d||h>23||minute>59)return null;
+ const sunday=month=>1+(7-new Date(Date.UTC(y,month,1)).getUTCDay())%7;
+ const start=Date.UTC(y,2,sunday(2)+7),end=Date.UTC(y,10,sunday(10));
+ // Sunday transition dates; normal FX trading is closed during the clock change.
+ return t>=start&&t<end?3:2;
+}
 function sessionData(groups,deals,offset){
  const opening=new Map();
  for(const d of deals){if(!isTrade(d)||d.entry_type!=='DEAL_ENTRY_IN'||!d.position_id||d.position_id==='0')continue;const old=opening.get(d.position_id);if(!old||Number(d.time_msc)<Number(old.time_msc))opening.set(d.position_id,d)}
@@ -643,13 +654,14 @@ function sessionData(groups,deals,offset){
   let first=null,complete=offset!==null;
   for(const d of g.members||[g]){const entry=opening.get(d.position_id);if(!entry||Number(entry.time_msc)>Number(d.time_msc)){complete=false;break}if(!first||Number(entry.time_msc)<Number(first.time_msc))first=entry}
   const time=complete?String(first?.broker_time||'').match(/\s(\d{2}):(\d{2})/):null;
-  let key='Unknown';if(time){const h=((Number(time[1])+Number(time[2])/60-offset)%24+24)%24,active=[];if(h>=22||h<7)active.push('Sydney');if(h<9)active.push('Tokyo');if(h>=8&&h<17)active.push('London');if(h>=13&&h<22)active.push('New York');key=active.join(' + ')||'Outside sessions'}
+  const effectiveOffset=offset==='auto'?justMarketsOffset(first?.broker_time):offset;
+  let key='Unknown';if(time&&effectiveOffset!==null){const h=((Number(time[1])+Number(time[2])/60-effectiveOffset)%24+24)%24,active=[];if(h>=22||h<7)active.push('Sydney');if(h<9)active.push('Tokyo');if(h>=8&&h<17)active.push('London');if(h>=13&&h<22)active.push('New York');key=active.join(' + ')||'Outside sessions'}
   if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(g);
  }
  return buckets;
 }
 function renderSessions(groups){
- const raw=$('brokerOffset').value,offset=raw.trim()===''||!Number.isFinite(Number(raw))||Number(raw)<-12||Number(raw)>14?null:Number(raw);
+ const raw=$('brokerOffset').value,offset=$('brokerOffsetMode').value==='auto'?'auto':raw.trim()===''||!Number.isFinite(Number(raw))||Number(raw)<-12||Number(raw)>14?null:Number(raw);
  const buckets=sessionData(groups,allDeals,offset),rows=[...buckets].map(([k,g])=>[k,statistics(g)]),known=rows.filter(([k,s])=>k!=='Unknown'&&s.count),best=[...known].sort((a,b)=>b[1].net-a[1].net)[0],unknown=buckets.get('Unknown').length;
  statCards('sessionCards',[['Best session by net',best?best[0]:'—',best?mt5Amount(best[1].net):'No classified trades'],['Classified groups',String(groups.length-unknown),'Entry session estimates'],['Unknown',String(unknown),offset==null?'Set broker UTC offset':'Missing entry records'],['Total grouped net',mt5Amount(sum(groups,g=>g.net)),'All groups, no double counting']]);
  const r=$('sessionStats');r.replaceChildren();for(const [k,s] of rows){const row=el('div',null,'trade-review'),left=el('div',k);left.append(el('div',s.count+' groups · '+pct(s.rate)+' win rate','hint'));row.append(left,el('b',mt5Amount(s.net),cls(s.net)));r.append(row)}
@@ -660,6 +672,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{selectTab(b.da
 $('monthPrev').onclick=()=>{if(!calendarMonth)renderCalendar(groupTrades());calendarMonth.setMonth(calendarMonth.getMonth()-1);selectedDay='';renderCalendar(groupTrades())};
 $('monthNext').onclick=()=>{if(!calendarMonth)renderCalendar(groupTrades());calendarMonth.setMonth(calendarMonth.getMonth()+1);selectedDay='';renderCalendar(groupTrades())};
 $('brokerOffset').oninput=()=>renderSessions(groupTrades());
+$('brokerOffsetMode').onchange=()=>{$('brokerOffset').classList.toggle('hide',$('brokerOffsetMode').value==='auto');renderSessions(groupTrades())};
 window.addEventListener('resize',()=>{if(activeTab==='growth')drawGrowth(growthData(allDeals).points)});
 
 /* Private reviews; never store private review data in localStorage or Cache API. */
