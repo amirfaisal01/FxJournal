@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Forex Journal</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Forex Journal">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--ink:#141414;--mute:#7a736b;--line:#e8e2d9;--wood:#a8794a;--wood2:#d9bf9f;--soft:#f7f1e8;--pos:#2f6b3f;--neg:#a63d2f}
@@ -78,6 +85,11 @@ textarea{min-height:90px;resize:vertical}
 .goal-track{height:9px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:10px}
 .goal-track i{display:block;height:100%;background:var(--wood);border-radius:99px}
 @media(max-width:600px){h1{font-size:34px}.big{font-size:30px}.wrap{padding-top:22px}}
+/* Keep content clear of iPhone notches and Home indicator in installed mode. */
+@supports(padding:max(0px)){
+ .wrap{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));padding-bottom:max(60px,env(safe-area-inset-bottom));padding-top:max(30px,env(safe-area-inset-top))}
+ @media(max-width:600px){.wrap{padding-top:max(22px,env(safe-area-inset-top))}}
+}
 </style>
 </head>
 <body>
@@ -655,6 +667,15 @@ $('outBtn').onclick=async()=>{
 
 render();
 init();
+</script>
+<!-- PWA registration is independent of the existing trading and authentication logic. -->
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', {scope: './'})
+      .catch(error => console.warn('Forex Journal PWA registration failed:', error));
+  });
+}
 </script>
 </body>
 </html>
