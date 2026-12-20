@@ -166,6 +166,10 @@ header>.actions{display:flex;width:auto}
 
 .fx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fx-grid input,.fx-grid select{width:100%;min-width:0}.fx-result{background:linear-gradient(145deg,#201a16,#493323);color:white;border:0}.fx-result .hint,.fx-result .lbl{color:#d9bf9f}.fx-result .big{font-size:clamp(24px,5vw,36px);overflow-wrap:anywhere}.fx-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.fx-actions button{flex:1;min-height:44px}#fxStatus{overflow-wrap:anywhere}
 @media(max-width:600px){nav button{font-size:9px;white-space:normal;min-width:0}nav .nav-icon{font-size:18px}.fx-grid{grid-template-columns:1fr}.fx-actions button{flex-basis:40%}}
+
+nav.hide{display:none}.account-switcher{margin:16px 0}.account-selector{display:flex;align-items:end;gap:10px}.account-selector>div{flex:1;min-width:0}.account-selector select{width:100%}.account-selector button{white-space:nowrap}
+#accountOverview .trade-review{align-items:flex-start}.account-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin-top:10px}.account-metrics .hint{display:block}.account-metrics b{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:600px){.account-selector{align-items:stretch;flex-direction:column;gap:8px}.account-selector button{min-height:40px}.account-switcher{margin:12px 0}}
 </style>
 </head>
 <body>
@@ -178,6 +182,16 @@ header>.actions{display:flex;width:auto}
  </div>
 </header>
 
+<section class="card account-switcher">
+ <div class="account-selector"><div><label for="accountSelect">MT5 trading account</label><select id="accountSelect"><option value="">Waiting for first sync</option></select></div>
+ <button type="button" class="btn ghost" id="accountsRefresh">Refresh accounts</button></div><p class="hint" id="accountsStatus" role="status">Sync any MT5 account using your existing token.</p>
+</section>
+<div id="allAccountsPanel" class="hide v2panel">
+ <div class="panel-head"><h2>All Accounts</h2><button class="btn wood" id="allSetup">Sync Setup</button></div>
+ <p class="hint">Totals separated by account currency; no automatic FX conversion or combining cent and standard accounts. Balance snapshots may have different sync times. Select an account for detailed analytics, goals and reviews.</p>
+ <div id="currencyTotals" class="grid g4 v2stats"></div>
+ <section class="card"><h2>Trading accounts</h2><div id="accountOverview"></div></section>
+</div>
 <nav aria-label="Journal sections">
 <button data-tab="mt5" class="on" aria-current="page"><span class="nav-icon" aria-hidden="true">≡</span>History</button>
 <button data-tab="performance" class="" aria-current="false"><span class="nav-icon" aria-hidden="true">▥</span>Performance</button>
@@ -252,7 +266,7 @@ header>.actions{display:flex;width:auto}
 <dialog id="mt5Dialog"><div class="dlg">
  <h2>MT5 Sync Setup</h2>
  <p>Generate a private sync token and save it once using ForexJournalSetup on your laptop. Run ForexJournalSync whenever you want to import history.</p>
- <p class="hint">One MT5 account per journal login. The first successful connection binds the account. Rotating or revoking the token does not delete existing history.</p>
+ <p class="hint">One token supports all your MT5 accounts. Switch accounts in MT5 and run ForexJournalSync for each one. Rotating or revoking the token does not delete existing history.</p>
  <div class="bar" style="justify-content:flex-start">
   <button class="btn wood" id="mt5Generate">Generate / Rotate Token</button>
   <button class="btn ghost" id="mt5Revoke">Revoke Token</button>
@@ -305,7 +319,6 @@ const cls=n=>n>0?'pos':n<0?'neg':'';
 /* AUTH */
 async function begin(sess){
  uid=sess.user.id;
- startMt5GoalSync();
  selectTab('mt5');
  await refreshMt5(0);
 }
@@ -358,41 +371,32 @@ $('outBtn').onclick=async()=>{
 ['dAuth','dCfg'].forEach(id=>$(id).addEventListener('cancel',e=>e.preventDefault()));
 
 /* MT5 manual sync — independent of the original journal tables. */
+let selectedAccountId='',accountList=[];
 let mt5Request=0, mt5PageIndex=0, mt5Total=0, mt5Cur='';
 const MT5_PAGE_SIZE=10;
 let mt5Raw=[],mt5Grouped=true,mt5CurrentBalance=null,mt5GoalDeposit=0,mt5GoalNet=0;
 let mt5Target=0,mt5GoalChannel=null,mt5GoalVersion=0,mt5GoalReady=false,mt5GoalBusy=false;
-function mt5GoalKey(){return 'fxjournal.mt5.goal.'+uid}
 function stopMt5GoalSync(){
  mt5GoalVersion++;mt5Target=0;mt5GoalReady=false;mt5GoalBusy=false;
  if(mt5GoalChannel&&sb)sb.removeChannel(mt5GoalChannel);mt5GoalChannel=null;
  $('mt5GoalEdit').disabled=true;
 }
-async function loadMt5Goal(migrate=false){
- if(!uid||!sb||mt5GoalBusy)return;
- const owner=uid,version=++mt5GoalVersion;
+function isCurrent(owner,account){return uid===owner&&selectedAccountId===account}
+async function loadMt5Goal(){
+ if(!uid||!sb||!selectedAccountId||selectedAccountId==='all'||mt5GoalBusy)return;
+ const owner=uid,account=selectedAccountId,version=++mt5GoalVersion;
  try{
-  let {data,error}=await sb.from('mt5_target_goals').select('target_amount').eq('user_id',owner).maybeSingle();
+  const {data,error}=await sb.from('mt5_multi_goals').select('target_amount').eq('user_id',owner).eq('account_id',account).maybeSingle();
   if(error)throw error;
-  if(uid!==owner||version!==mt5GoalVersion)return;
-  if(!data&&migrate){
-   let old=0;try{old=Number(localStorage.getItem(mt5GoalKey()))||0}catch(e){}
-   if(old>0&&Number.isFinite(old)){
-    const r=await sb.from('mt5_target_goals').upsert({user_id:owner,target_amount:old,updated_at:new Date().toISOString()},{onConflict:'user_id',ignoreDuplicates:true});
-    if(r.error)throw r.error;
-    if(uid!==owner||version!==mt5GoalVersion)return;
-    const next=await sb.from('mt5_target_goals').select('target_amount').eq('user_id',owner).maybeSingle();if(next.error)throw next.error;data=next.data;
-   }
-  }
-  if(uid!==owner||version!==mt5GoalVersion)return;
-  mt5Target=Number(data?.target_amount)||0;mt5GoalReady=true;$('mt5GoalEdit').disabled=false;
-  try{localStorage.removeItem(mt5GoalKey())}catch(e){}renderMt5Goal();
- }catch(e){if(uid===owner&&version===mt5GoalVersion){console.warn('Target sync failed',e);$('mt5GoalHint').textContent='Target sync failed. Refresh to retry.';}}
+  if(!isCurrent(owner,account)||version!==mt5GoalVersion)return;
+  mt5Target=Number(data?.target_amount)||0;mt5GoalReady=true;$('mt5GoalEdit').disabled=false;renderMt5Goal();
+ }catch(e){if(isCurrent(owner,account)&&version===mt5GoalVersion){$('mt5GoalHint').textContent='Target sync failed. Refresh to retry.';}}
 }
 function startMt5GoalSync(){
- stopMt5GoalSync();const owner=uid;
- mt5GoalChannel=sb.channel('mt5-goal-'+owner).on('postgres_changes',{event:'*',schema:'public',table:'mt5_target_goals',filter:'user_id=eq.'+owner},()=>{if(uid===owner)loadMt5Goal()}).subscribe(status=>{if(status==='SUBSCRIBED'&&uid===owner)loadMt5Goal(true)});
- loadMt5Goal(true);
+ stopMt5GoalSync();const owner=uid,account=selectedAccountId;
+ if(!owner||!account||account==='all')return;
+ mt5GoalChannel=sb.channel('mt5-goal-'+owner+'-'+account+'-'+mt5GoalVersion).on('postgres_changes',{event:'*',schema:'public',table:'mt5_multi_goals',filter:'account_id=eq.'+account},()=>{if(isCurrent(owner,account))loadMt5Goal()}).subscribe(status=>{if(status==='SUBSCRIBED'&&isCurrent(owner,account))loadMt5Goal()});
+ loadMt5Goal();
 }
 window.addEventListener('focus',()=>loadMt5Goal(!mt5GoalReady));
 setInterval(()=>{if(uid&&!document.hidden)loadMt5Goal(!mt5GoalReady)},15000);
@@ -411,13 +415,13 @@ $('mt5GoalEdit').onclick=async()=>{
  if(!uid||!mt5GoalReady||mt5GoalBusy)return;
  const raw=prompt('Enter target MT5 balance (0 to clear)',mt5Target||'');if(raw===null)return;
  const n=Number(raw);if(!raw.trim()||!Number.isFinite(n)||n<0||(n>0&&n<0.01)||n>=1e16){alert('Enter a valid non-negative amount.');return}
- const owner=uid;mt5GoalBusy=true;mt5GoalVersion++;$('mt5GoalEdit').disabled=true;
+ const owner=uid,account=selectedAccountId,version=++mt5GoalVersion;mt5GoalBusy=true;$('mt5GoalEdit').disabled=true;
  try{
-  const r=n===0?await sb.from('mt5_target_goals').delete().eq('user_id',owner):await sb.from('mt5_target_goals').upsert({user_id:owner,target_amount:n,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  const r=n===0?await sb.from('mt5_multi_goals').delete().eq('user_id',owner).eq('account_id',account):await sb.from('mt5_multi_goals').upsert({user_id:owner,account_id:account,target_amount:n,updated_at:new Date().toISOString()},{onConflict:'user_id,account_id'});
   if(r.error)throw r.error;
-  if(uid===owner){mt5Target=n;renderMt5Goal()}
- }catch(e){if(uid===owner)alert('Unable to save target: '+e.message)}
- finally{if(uid===owner){mt5GoalBusy=false;$('mt5GoalEdit').disabled=false;loadMt5Goal()}}
+  if(isCurrent(owner,account)&&version===mt5GoalVersion){mt5Target=n;renderMt5Goal()}
+ }catch(e){if(isCurrent(owner,account)&&version===mt5GoalVersion)alert('Unable to save target: '+e.message)}
+ finally{if(isCurrent(owner,account)&&version===mt5GoalVersion){mt5GoalBusy=false;$('mt5GoalEdit').disabled=false;loadMt5Goal()}}
 };
 const mt5Num=v=>Number(v)||0;
 const mt5DealNet=d=>['profit','commission','swap','fee'].reduce((n,k)=>n+mt5Num(d[k]),0);
@@ -443,14 +447,14 @@ function mt5Group(rows){
  }
  return groups.map(g=>({...g,price:g.volume?Number((g.weighted/g.volume).toFixed(8)):g.price,volume:Number(g.volume.toFixed(8))}));
 }
-async function mt5FetchAll(owner,request){
+async function mt5FetchAll(owner,request,account){
  const rows=[];let offset=0;
  while(true){
-  const r=await sb.from('mt5_sync_deals').select('ticket,position_id,broker_time,time_msc,symbol,deal_type,entry_type,reason,volume,price,sl,tp,profit,commission,swap,fee',{count:'exact'})
-   .eq('user_id',owner).order('time_msc',{ascending:false}).order('ticket',{ascending:false}).range(offset,offset+499);
-  if(request!==mt5Request||uid!==owner)return [];if(r.error)throw r.error;
-  const batch=r.data||[];rows.push(...batch);offset+=batch.length;if(!batch.length||offset>=r.count)break;
- }return rows;
+  const r=await sb.from('mt5_multi_deals').select('ticket,position_id,broker_time,time_msc,symbol,deal_type,entry_type,reason,volume,price,sl,tp,profit,commission,swap,fee',{count:'exact'})
+   .eq('user_id',owner).eq('account_id',account).order('time_msc',{ascending:false}).order('ticket',{ascending:false}).range(offset,offset+499);
+  if(request!==mt5Request||!isCurrent(owner,account))return [];if(r.error)throw r.error;
+  const batch=r.data||[];rows.push(...batch);offset+=batch.length;if(!batch.length||(r.count!=null&&offset>=r.count)||batch.length<500)break;
+ }return [...new Map(rows.map(d=>[String(d.ticket),d])).values()];
 }
 function mt5Amount(value){
  if(value==null)return '—';
@@ -462,7 +466,8 @@ function mt5ClearToken(){
  $('mt5Token').value='';$('mt5TokenArea').classList.add('hide');$('mt5TokenStatus').textContent='';
 }
 function resetMt5(){
- $('fxAmount').value='100';
+ $('fxAmount').value='100';fxCalculatedKey=null;
+ if(!uid){selectedAccountId='';accountList=[];renderAccountSelector();renderAllAccounts();$('accountsStatus').textContent='Sync any MT5 account using your existing token.';$('accountsRefresh').disabled=false;}
  mt5Request++;mt5PageIndex=0;mt5Total=0;mt5Cur='';mt5Raw=[];allDeals=[];syncedAccount=null;journalNotes=new Map();journalReady=false;journalError='';$('brokerOffset').value='';$('brokerOffsetMode').value='auto';$('brokerOffset').classList.add('hide');selectedDay='';calendarMonth=null;closeJournal();renderAnalytics();calendarMonth=null;$('mt5PageNet').textContent='—';$('mt5PageNet').className='';
  $('mt5Rows').replaceChildren();$('mt5Empty').classList.remove('hide');
  ['mt5Balance','mt5Deposits','mt5Count','mt5Goal'].forEach(id=>$(id).textContent='—');
@@ -472,37 +477,83 @@ function resetMt5(){
  $('mt5Refresh').disabled=false;$('mt5Prev').disabled=true;$('mt5Next').disabled=true;
  mt5ClearToken();if($('mt5Dialog').open)$('mt5Dialog').close();
 }
+function currencyLabel(n,c){return n==null?'—':Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+(c||'Unknown currency')}
+function currencyTotals(accounts){
+ const totals=new Map();
+ for(const a of accounts){
+  const c=a.currency||'Unknown currency';let t=totals.get(c);
+  if(!t){t={count:0,balance:0,missing:0,deposits:0,withdrawals:0,trade_net:0};totals.set(c,t)}
+  t.count++;if(a.balance==null)t.missing++;else t.balance+=Number(a.balance);
+  t.deposits+=Number(a.deposits)||0;t.withdrawals+=Number(a.withdrawals)||0;t.trade_net+=Number(a.trade_net)||0;
+ }return totals;
+}
+function renderAccountSelector(){
+ const sel=$('accountSelect');sel.replaceChildren();
+ if(!accountList.length){const o=el('option','Waiting for first sync');o.value='';sel.append(o);sel.disabled=true;return}
+ sel.disabled=false;
+ for(const a of accountList){const o=el('option',a.account_login+' · '+a.broker_server+' · '+a.currency);o.value=a.account_id;sel.append(o)}
+ const all=el('option','All Accounts');all.value='all';sel.append(all);sel.value=selectedAccountId;
+}
+function renderAllAccounts(){
+ const root=$('currencyTotals');root.replaceChildren();
+ for(const [c,t] of currencyTotals(accountList)){
+  const card=el('div',null,'card');card.append(el('div',c+' · '+t.count+' account(s)','lbl'),el('div',currencyLabel(t.missing?null:t.balance,c),'big'),el('div',t.missing?'Balance incomplete: '+t.missing+' account(s) not finalized':'Combined last-synced balance','hint'));
+  metric(card,'Deposits',currencyLabel(t.deposits,c));metric(card,'Withdrawals',currencyLabel(t.withdrawals,c));metric(card,'Trading net',currencyLabel(t.trade_net,c),cls(t.trade_net));root.append(card);
+ }
+ const list=$('accountOverview');list.replaceChildren();
+ for(const a of accountList){
+  const row=el('div',null,'trade-review'),left=el('div');left.append(el('strong',a.account_login+' · '+a.broker_server),el('div',a.currency+' · '+(a.last_synced_at?'Last sync '+new Date(a.last_synced_at).toLocaleString():'Sync not finalized'),'hint'));
+  const grid=el('div',null,'account-metrics');
+  for(const [name,v] of [['Balance',a.balance],['Deposit',a.deposits],['Withdrawal',a.withdrawals],['Trading net',a.trade_net]]){const box=el('div');box.append(el('span',name,'hint'),el('b',currencyLabel(v,a.currency),name==='Trading net'?cls(Number(v)):''));grid.append(box)}
+  left.append(grid);const b=el('button','Open','btn ghost sm');b.type='button';b.onclick=()=>switchAccount(a.account_id);row.append(left,b);list.append(row);
+ }
+ if(!accountList.length)list.append(el('p','No linked accounts yet. Run ForexJournalSync in MT5.','hint'));
+}
+function switchAccount(id){
+ if(!uid||!(id==='all'||accountList.some(a=>a.account_id===id)))return;
+ if(id===selectedAccountId)return;
+ stopMt5GoalSync();selectedAccountId=id;resetMt5();
+ renderAccountSelector();selectTab('mt5');refreshMt5(0);
+}
+$('accountSelect').onchange=()=>switchAccount($('accountSelect').value);
+$('accountsRefresh').onclick=()=>refreshMt5(0);
+$('allSetup').onclick=()=>{if(uid){mt5ClearToken();$('mt5Dialog').showModal()}};
 async function refreshMt5(page=0){
  if(!sb||!uid)return;
- loadMt5Goal(!mt5GoalReady);
  const request=++mt5Request,owner=uid;
- $('mt5Refresh').disabled=true;$('mt5Status').textContent='Loading MT5 history…';
+ if($('journalDialog').open)closeJournal();
+ $('mt5Refresh').disabled=true;$('accountsRefresh').disabled=true;$('accountsStatus').textContent='Refreshing linked accounts…';
  $('mt5Prev').disabled=true;$('mt5Next').disabled=true;
  try{
-  const [a,c]=await Promise.all([
-   sb.from('mt5_sync_accounts').select('account_login,broker_server,currency,balance,equity,last_synced_at').eq('user_id',owner).maybeSingle(),
-   mt5FetchAll(owner,request)
-  ]);
-  if(request!==mt5Request||uid!==owner)return;
-  if(a.error)throw a.error;
-  const account=a.data;
-  const firstLoad=!syncedAccount&&!allDeals.length;
-  allDeals=c;syncedAccount=account;if(firstLoad){calendarMonth=null;selectedDay='';}
-  const visible=c.filter(isHistoryDeal);
-  mt5Cur=account?.currency||'';
-  $('mt5Account').textContent=account?.account_login?('Account '+account.account_login+' · '+account.broker_server):'No MT5 account linked yet.';
-  $('mt5Status').textContent=account?.last_synced_at?'Last completed sync: '+new Date(account.last_synced_at).toLocaleString():'No completed sync yet. Select Sync Setup to begin.';
-  $('mt5Balance').textContent=mt5Amount(account?.balance);
-  $('mt5Currency').textContent=mt5Cur||'Account currency';
+  const r=await sb.rpc('mt5_multi_summary');
+  if(request!==mt5Request||uid!==owner)return;if(r.error)throw r.error;
+  accountList=r.data||[];
+  if(selectedAccountId!=='all'&&!accountList.some(a=>a.account_id===selectedAccountId)){
+   const next=accountList[0]?.account_id||'';
+   if(selectedAccountId){stopMt5GoalSync();selectedAccountId=next;resetMt5();renderAccountSelector();selectTab('mt5');return refreshMt5(0)}
+   stopMt5GoalSync();selectedAccountId=next;calendarMonth=null;selectedDay='';
+  }
+  renderAccountSelector();renderAllAccounts();selectTab(activeTab);
+  const account=accountList.find(a=>a.account_id===selectedAccountId);
+  $('accountsStatus').textContent=accountList.length+' linked account(s). Sync another account in MT5, then refresh.';
+  if(!account){if(selectedAccountId!=='all')$('mt5Status').textContent='No MT5 account linked yet. Select Sync Setup to begin.';return}
+  if(!mt5GoalChannel)startMt5GoalSync();else loadMt5Goal();
+  $('mt5Status').textContent='Loading MT5 history…';
+  const accountId=account.account_id,c=await mt5FetchAll(owner,request,accountId);
+  if(request!==mt5Request||!isCurrent(owner,accountId))return;
+  const firstLoad=!syncedAccount;allDeals=c;syncedAccount=account;if(firstLoad){calendarMonth=null;selectedDay=''}
+  const visible=c.filter(isHistoryDeal);mt5Cur=account.currency;
+  $('mt5Account').textContent='Account '+account.account_login+' · '+account.broker_server;
+  $('mt5Status').textContent=account.last_synced_at?'Last completed sync: '+new Date(account.last_synced_at).toLocaleString():'Sync not finalized. Run script again.';
+  $('mt5Balance').textContent=mt5Amount(account.balance);$('mt5Currency').textContent=mt5Cur;
   mt5GoalDeposit=visible.filter(mt5Deposit).reduce((n,d)=>n+mt5Num(d.profit),0);
   mt5GoalNet=visible.filter(d=>!mt5Deposit(d)).reduce((n,d)=>n+mt5DealNet(d),0);
-  mt5CurrentBalance=account?.last_synced_at?mt5GoalDeposit+mt5GoalNet:null;
+  mt5CurrentBalance=account.last_synced_at?mt5GoalDeposit+mt5GoalNet:null;
   $('mt5Deposits').textContent=mt5Amount(mt5GoalDeposit);
-  renderMt5Goal();
-  mt5Raw=visible;renderMt5Page(page);renderAnalytics();await loadReviews(owner,request);
+  renderMt5Goal();mt5Raw=visible;renderMt5Page(page);renderAnalytics();await loadReviews(owner,request,accountId);
  }catch(e){
-  if(request===mt5Request&&uid===owner)$('mt5Status').textContent='MT5 load failed: '+(e.message||'Unknown error')+'. Install the SQL migration if not already installed.';
- }finally{if(request===mt5Request)$('mt5Refresh').disabled=false}
+  if(request===mt5Request&&uid===owner){$('mt5Status').textContent='MT5 load failed: '+(e.message||'Unknown error');$('accountsStatus').textContent='Unable to load accounts. Check migration and refresh. '+(e.message||'')}
+ }finally{if(request===mt5Request){$('mt5Refresh').disabled=false;$('accountsRefresh').disabled=false}}
 }
 function renderMt5Page(page=0){
  const all=mt5Grouped?mt5Group(mt5Raw):mt5Raw;
@@ -711,7 +762,13 @@ $('fxRate').oninput=renderConverter;$('fxAmount').oninput=renderConverter;$('fxD
 $('fxRefresh').onclick=fetchFxRate;$('fxSwap').onclick=()=>{$('fxDirection').value=$('fxDirection').value==='USD'?'MYR':'USD';renderConverter()};
 $('fxUseNet').onclick=()=>{const c=String(mt5Cur||'').toUpperCase();if(!syncedAccount||!['USD','MYR'].includes(c))return;$('fxDirection').value=c;$('fxAmount').value=growthData(allDeals).tradeNet.toFixed(2);renderConverter()};
 function renderAnalytics(){const groups=groupTrades();renderPerformance(groups);renderGrowth();renderCalendar(groups);renderSessions(groups);renderConverter()}
-function selectTab(id){activeTab=id;for(const b of document.querySelectorAll('nav button')){const on=b.dataset.tab===id;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');$(b.dataset.tab).classList.toggle('hide',!on)}if(id!=='mt5')renderAnalytics();if(id==='converter'&&$('fxMode').value==='auto'&&Date.now()-fxFetchedAt>300000)fetchFxRate()}
+function selectTab(id){
+ const all=selectedAccountId==='all';activeTab=all?'mt5':id;
+ $('allAccountsPanel').classList.toggle('hide',!all);document.querySelector('nav').classList.toggle('hide',all);
+ for(const b of document.querySelectorAll('nav button')){const on=!all&&b.dataset.tab===id;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');$(b.dataset.tab).classList.toggle('hide',!on)}
+ if(!all&&id!=='mt5')renderAnalytics();
+ if(!all&&id==='converter'&&$('fxMode').value==='auto'&&Date.now()-fxFetchedAt>300000)fetchFxRate();
+}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{selectTab(b.dataset.tab);window.scrollTo(0,0)});
 $('monthPrev').onclick=()=>{if(!calendarMonth)renderCalendar(groupTrades());calendarMonth.setMonth(calendarMonth.getMonth()-1);selectedDay='';renderCalendar(groupTrades())};
 $('monthNext').onclick=()=>{if(!calendarMonth)renderCalendar(groupTrades());calendarMonth.setMonth(calendarMonth.getMonth()+1);selectedDay='';renderCalendar(groupTrades())};
@@ -725,13 +782,13 @@ function reviewButton(d){
  const saved=tickets(d).filter(t=>journalNotes.has(t)).length;
  const b=el('button',saved?'Review ('+saved+')':'Add review','btn ghost sm');b.type='button';b.onclick=()=>openJournal(d);return b;
 }
-async function loadReviews(owner,request){
+async function loadReviews(owner,request,account){
  const version=++journalEpoch;const found=new Map();let offset=0;
  try{
-  while(true){const {data,error}=await sb.from('mt5_trade_reviews').select('ticket,mood,followed_plan,discipline,notes,updated_at').eq('user_id',owner).order('ticket').range(offset,offset+499);if(error)throw error;if(uid!==owner||version!==journalEpoch||request!==mt5Request)return;for(const row of data||[])found.set(String(row.ticket),row);if(!data||data.length<500)break;offset+=data.length}
+  while(true){const {data,error}=await sb.from('mt5_multi_reviews').select('ticket,mood,followed_plan,discipline,notes,updated_at').eq('user_id',owner).eq('account_id',account).order('ticket').range(offset,offset+499);if(error)throw error;if(!isCurrent(owner,account)||version!==journalEpoch||request!==mt5Request)return;for(const row of data||[])found.set(String(row.ticket),row);if(!data||data.length<500)break;offset+=data.length}
   journalNotes=found;journalReady=true;journalError='';
- }catch(e){if(uid!==owner||version!==journalEpoch||request!==mt5Request)return;journalReady=false;journalError='Reviews unavailable. Run the V2 SQL migration and refresh. '+(e.message||'')}
- if(uid===owner&&version===journalEpoch&&request===mt5Request){renderMt5Page(mt5PageIndex);renderCalendar(groupTrades());if(journalContext&&$('journalDialog').open&&$('journalSave').disabled)fillJournal()}
+ }catch(e){if(!isCurrent(owner,account)||version!==journalEpoch||request!==mt5Request)return;journalReady=false;journalError='Reviews unavailable. Run the multi-account SQL migration and refresh. '+(e.message||'')}
+ if(isCurrent(owner,account)&&version===journalEpoch&&request===mt5Request){renderMt5Page(mt5PageIndex);renderCalendar(groupTrades());if(journalContext&&$('journalDialog').open&&$('journalSave').disabled)fillJournal()}
 }
 function closeJournal(){journalEpoch++;$('journalAnchor').disabled=false;journalContext=null;if($('journalDialog').open)$('journalDialog').close();$('journalAnchor').replaceChildren();$('journalNotes').value='';$('journalMood').value='';$('journalPlan').value='';$('journalRating').value='';$('journalStatus').textContent='';$('journalTrade').textContent=''}
 function fillJournal(){
@@ -740,25 +797,25 @@ function fillJournal(){
  $('journalAnchor').disabled=false;$('journalSave').disabled=!journalReady;$('journalDelete').disabled=!journalReady||!item;
 }
 function openJournal(d){
- if(!uid)return;const ts=tickets(d);journalContext={owner:uid,tickets:ts};const sel=$('journalAnchor');sel.replaceChildren();for(const t of ts){const option=el('option',t+(journalNotes.has(t)?' · saved review':''));option.value=t;sel.append(option)}
+ if(!uid)return;const ts=tickets(d);journalContext={owner:uid,account:selectedAccountId,tickets:ts};const sel=$('journalAnchor');sel.replaceChildren();for(const t of ts){const option=el('option',t+(journalNotes.has(t)?' · saved review':''));option.value=t;sel.append(option)}
  sel.value=ts.find(t=>journalNotes.has(t))||ts[0];$('journalTrade').textContent=(d.symbol||'Trade')+' · '+(d.layers||1)+' layer(s) · '+mt5Amount(d.net??mt5DealNet(d));fillJournal();$('journalDialog').showModal();
 }
 $('journalAnchor').onchange=fillJournal;
 $('journalClose').onclick=()=>$('journalDialog').close();
 $('journalDialog').addEventListener('close',()=>{journalContext=null;$('journalNotes').value=''});
 async function saveReview(remove){
- const context=journalContext,owner=uid,ticket=$('journalAnchor').value;if(!context||context.owner!==owner||!context.tickets.includes(ticket)||!journalReady)return;
+ const context=journalContext,owner=uid,account=selectedAccountId,request=mt5Request,ticket=$('journalAnchor').value;if(!context||context.owner!==owner||context.account!==account||!context.tickets.includes(ticket)||!journalReady)return;
  if(remove&&!confirm('Delete this review? MT5 history will be kept.'))return;
- const data={user_id:owner,ticket,mood:$('journalMood').value||null,followed_plan:$('journalPlan').value||null,discipline:Number($('journalRating').value)||null,notes:$('journalNotes').value,updated_at:new Date().toISOString()};
+ const data={user_id:owner,account_id:account,ticket,mood:$('journalMood').value||null,followed_plan:$('journalPlan').value||null,discipline:Number($('journalRating').value)||null,notes:$('journalNotes').value,updated_at:new Date().toISOString()};
  $('journalSave').disabled=true;$('journalDelete').disabled=true;$('journalAnchor').disabled=true;$('journalStatus').textContent='Saving…';journalEpoch++;
  try{
-  const r=remove?await sb.from('mt5_trade_reviews').delete().eq('user_id',owner).eq('ticket',ticket):await sb.from('mt5_trade_reviews').upsert(data,{onConflict:'user_id,ticket'});if(r.error)throw r.error;
-  if(uid!==owner)return;
+  const r=remove?await sb.from('mt5_multi_reviews').delete().eq('user_id',owner).eq('account_id',account).eq('ticket',ticket):await sb.from('mt5_multi_reviews').upsert(data,{onConflict:'user_id,account_id,ticket'});if(r.error)throw r.error;
+  if(!isCurrent(owner,account)||request!==mt5Request)return;
   if(remove)journalNotes.delete(ticket);else journalNotes.set(ticket,data);
   if(journalContext===context&&$('journalDialog').open)$('journalDialog').close();
   renderMt5Page(mt5PageIndex);renderCalendar(groupTrades());
- }catch(e){if(uid===owner&&journalContext===context)$('journalStatus').textContent='Failed: '+(e.message||'Unknown error')}
- finally{if(uid===owner){$('journalAnchor').disabled=false;$('journalSave').disabled=!journalReady;$('journalDelete').disabled=!journalNotes.has($('journalAnchor').value)}}
+ }catch(e){if(isCurrent(owner,account)&&request===mt5Request&&journalContext===context)$('journalStatus').textContent='Failed: '+(e.message||'Unknown error')}
+ finally{if(isCurrent(owner,account)&&request===mt5Request){$('journalAnchor').disabled=false;$('journalSave').disabled=!journalReady;$('journalDelete').disabled=!journalNotes.has($('journalAnchor').value)}}
 }
 $('journalForm').onsubmit=e=>{e.preventDefault();saveReview(false)};
 $('journalDelete').onclick=()=>saveReview(true);
