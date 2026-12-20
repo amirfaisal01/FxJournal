@@ -28,3 +28,7 @@ stored in the service worker cache. Existing Supabase SDK session storage is
 unchanged. Keep Supabase RLS and storage access policies enabled.
 Internet is required for journal functions; no offline trade editing or sync.
 For future edits to cached static assets, increment the cache version in sw.js.
+
+MT5 MANUAL SYNC
+See the package START_HERE.txt before using the MT5 History tab.
+Install the supplied Supabase migration and desktop MQL5 script separately.

@@ -4,7 +4,7 @@
 // Never cache the app's live HTML, Supabase requests, auth responses, signed
 // screenshot URLs, or any other runtime requests.
 const CACHE_PREFIX = 'fxjournal-pwa-' + self.registration.scope + '-';
-const CACHE = CACHE_PREFIX + 'v1';
+const CACHE = CACHE_PREFIX + 'v2';
 const BASE = self.registration.scope;
 const OFFLINE = new URL('offline.html', BASE).href;
 const STATIC = [

@@ -90,6 +90,17 @@ textarea{min-height:90px;resize:vertical}
  .wrap{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));padding-bottom:max(60px,env(safe-area-inset-bottom));padding-top:max(30px,env(safe-area-inset-top))}
  @media(max-width:600px){.wrap{padding-top:max(22px,env(safe-area-inset-top))}}
 }
+
+nav{max-width:100%;flex-wrap:wrap}
+.mt5-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.mt5-top h2{margin:0}
+.mt5-cards{margin:14px 0}
+.mt5-token{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mt5-token input{flex:1;min-width:160px;font-family:monospace}
+.mt5-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:14px}
+#mt5 table{min-width:1350px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){nav button{padding:9px 15px}}
 </style>
 </head>
 <body>
@@ -107,6 +118,7 @@ textarea{min-height:90px;resize:vertical}
 <nav>
  <button class="on" data-tab="dash">Dashboard</button>
  <button data-tab="trades">Trades</button>
+ <button data-tab="mt5">MT5 History</button>
 </nav>
 
 <div id="dash">
@@ -145,7 +157,52 @@ textarea{min-height:90px;resize:vertical}
   <div class="empty hide" id="none">No trades yet. Click “+ New Trade” to log your first one.</div>
  </div>
 </div>
+<div id="mt5" class="hide">
+ <div class="card">
+  <div class="mt5-top">
+   <h2>MT5 History</h2>
+   <div class="actions">
+    <button class="btn ghost" id="mt5Refresh">Refresh</button>
+    <button class="btn wood" id="mt5Setup">Sync Setup</button>
+   </div>
+  </div>
+  <div id="mt5Account" class="hint" style="margin-top:10px"></div>
+  <p id="mt5Status" role="status" class="hint"></p>
+ </div>
+ <div class="grid g4 mt5-cards">
+  <div class="card hero"><div class="lbl">MT5 Balance · Last sync</div><div class="big" id="mt5Balance">—</div><div class="lbl" id="mt5Currency">Account currency</div></div>
+  <div class="card"><div class="lbl">MT5 Equity · Last sync</div><div class="big" id="mt5Equity">—</div></div>
+  <div class="card"><div class="lbl">Buy/Sell Deal P/L incl. costs</div><div class="big" id="mt5Net">—</div><div class="hint">Excludes other balance operations</div></div>
+  <div class="card"><div class="lbl">Imported Deals</div><div class="big" id="mt5Count">—</div><div class="hint" id="mt5Other"></div></div>
+ </div>
+ <div class="card scroll">
+  <div class="hint" style="margin-bottom:10px">MT5 deals, including partial closes and balance operations. Broker server time. Separate from manually logged trades.</div>
+  <table>
+   <thead><tr><th>Broker time</th><th>Ticket</th><th>Position</th><th>Pair</th><th>Deal type</th><th>Entry</th><th>Reason</th><th>Volume</th><th>Price</th><th>SL</th><th>TP</th><th>Profit</th><th>Commission</th><th>Swap</th><th>Fee</th><th>Net</th></tr></thead>
+   <tbody id="mt5Rows"></tbody>
+  </table>
+  <div id="mt5Empty" class="empty">Run the MT5 sync script to import your history.</div>
+  <div class="mt5-footer"><span id="mt5Page" class="hint"></span><div class="actions"><button class="btn ghost sm" id="mt5Prev">Previous</button><button class="btn ghost sm" id="mt5Next">Next</button></div></div>
+ </div>
 </div>
+</div>
+
+<dialog id="mt5Dialog"><div class="dlg">
+ <h2>MT5 Sync Setup</h2>
+ <p>Generate a private sync token and paste it into the ForexJournalSync script on your laptop. Run the script whenever you want to import history.</p>
+ <p class="hint">One MT5 account per journal login. The first successful connection binds the account. Rotating or revoking the token does not delete existing history.</p>
+ <div class="bar" style="justify-content:flex-start">
+  <button class="btn wood" id="mt5Generate">Generate / Rotate Token</button>
+  <button class="btn ghost" id="mt5Revoke">Revoke Token</button>
+ </div>
+ <div id="mt5TokenArea" class="hide" style="margin-top:12px">
+  <label for="mt5Token">Private sync token (shown once)</label>
+  <div class="mt5-token"><input id="mt5Token" readonly autocomplete="off" spellcheck="false"><button class="btn ghost" id="mt5Copy">Copy</button></div>
+  <p class="hint">Save it privately in your MT5 script settings. Never commit this token to GitHub. It can import your MT5 data but cannot trade or read your journal.</p>
+ </div>
+ <p class="hint" id="mt5TokenStatus" role="status"></p>
+ <div class="bar"><button class="btn ghost" id="mt5Close">Close</button></div>
+</div></dialog>
 
 <dialog id="dForm">
 <div class="dlg">
@@ -396,6 +453,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
  $('dash').classList.toggle('hide',b.dataset.tab!=='dash');
  $('trades').classList.toggle('hide',b.dataset.tab!=='trades');
+ $('mt5').classList.toggle('hide',b.dataset.tab!=='mt5');
+ if(b.dataset.tab==='mt5') refreshMt5(0);
 });
 
 function nowDate(){
@@ -617,6 +676,7 @@ $('imp').onchange=e=>{
 /* AUTH */
 async function begin(sess){
  uid=sess.user.id;
+ if(!$('mt5').classList.contains('hide'))refreshMt5(0);
  try{await refresh()}catch(x){alert('Load failed: '+x.message)}
  if(S.start===null)$('dSet').showModal();
 }
@@ -661,10 +721,109 @@ $('cSave').onclick=()=>{
 };
 $('outBtn').onclick=async()=>{
  if(sb)await sb.auth.signOut();
+ uid=null;resetMt5();
  S={start:null,goal:null,trades:[]};render();$('dAuth').showModal();
 };
 ['dAuth','dCfg'].forEach(id=>$(id).addEventListener('cancel',e=>e.preventDefault()));
 
+/* MT5 manual sync — independent of the original journal tables. */
+let mt5Request=0, mt5PageIndex=0, mt5Total=0, mt5Cur='';
+const MT5_PAGE_SIZE=50;
+function mt5Amount(value){
+ if(value==null)return '—';
+ const n=Number(value);
+ return Number.isFinite(n)?n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+(mt5Cur?' '+mt5Cur:''):'—';
+}
+function mt5Short(value,prefix){return String(value||'').replace(prefix,'').replace(/_/g,' ')}
+function mt5ClearToken(){
+ $('mt5Token').value='';$('mt5TokenArea').classList.add('hide');$('mt5TokenStatus').textContent='';
+}
+function resetMt5(){
+ mt5Request++;mt5PageIndex=0;mt5Total=0;mt5Cur='';
+ $('mt5Rows').replaceChildren();$('mt5Empty').classList.remove('hide');
+ ['mt5Balance','mt5Equity','mt5Net','mt5Count'].forEach(id=>$(id).textContent='—');
+ ['mt5Account','mt5Status','mt5Other','mt5Page'].forEach(id=>$(id).textContent='');
+ $('mt5Currency').textContent='Account currency';
+ $('mt5Refresh').disabled=false;$('mt5Prev').disabled=true;$('mt5Next').disabled=true;
+ mt5ClearToken();if($('mt5Dialog').open)$('mt5Dialog').close();
+}
+async function refreshMt5(page=0){
+ if(!sb||!uid)return;
+ const request=++mt5Request,owner=uid;
+ $('mt5Refresh').disabled=true;$('mt5Status').textContent='Loading MT5 history…';
+ $('mt5Prev').disabled=true;$('mt5Next').disabled=true;
+ try{
+  const [a,b,c]=await Promise.all([
+   sb.from('mt5_sync_accounts').select('account_login,broker_server,currency,balance,equity,last_synced_at').eq('user_id',owner).maybeSingle(),
+   sb.rpc('mt5_deal_summary'),
+   sb.from('mt5_sync_deals').select('ticket,position_id,broker_time,symbol,deal_type,entry_type,reason,volume,price,sl,tp,profit,commission,swap,fee')
+    .eq('user_id',owner).order('time_msc',{ascending:false}).order('ticket',{ascending:false}).range(page*MT5_PAGE_SIZE,(page+1)*MT5_PAGE_SIZE-1)
+  ]);
+  if(request!==mt5Request||uid!==owner)return;
+  if(a.error)throw a.error;if(b.error)throw b.error;if(c.error)throw c.error;
+  const account=a.data, stats=b.data||{};
+  mt5Cur=account?.currency||'';
+  $('mt5Account').textContent=account?.account_login?('Account '+account.account_login+' · '+account.broker_server):'No MT5 account linked yet.';
+  $('mt5Status').textContent=account?.last_synced_at?'Last completed sync: '+new Date(account.last_synced_at).toLocaleString():'No completed sync yet. Select Sync Setup to begin.';
+  $('mt5Balance').textContent=mt5Amount(account?.balance);
+  $('mt5Equity').textContent=mt5Amount(account?.equity);
+  $('mt5Currency').textContent=mt5Cur||'Account currency';
+  $('mt5Net').textContent=mt5Amount(stats.trade_net);
+  $('mt5Net').className='big '+cls(Number(stats.trade_net||0));
+  mt5Total=Number(stats.deal_count||0);mt5PageIndex=page;
+  $('mt5Count').textContent=mt5Total.toLocaleString();
+  $('mt5Other').textContent='Exit deals: '+Number(stats.exit_deals||0).toLocaleString()+' · Other net: '+mt5Amount(stats.other_net);
+  const rows=c.data||[];
+  const body=$('mt5Rows');body.replaceChildren();
+  for(const d of rows){
+   const tr=document.createElement('tr');
+   const net=Number(d.profit)+Number(d.commission)+Number(d.swap)+Number(d.fee);
+   const tradeSide=d.deal_type==='DEAL_TYPE_BUY'||d.deal_type==='DEAL_TYPE_SELL';
+   const vals=[d.broker_time,d.ticket,d.position_id,d.symbol||'—',mt5Short(d.deal_type,'DEAL_TYPE_'),
+    tradeSide?mt5Short(d.entry_type,'DEAL_ENTRY_'):'—',mt5Short(d.reason,'DEAL_REASON_'),d.volume,d.price,d.sl||'—',d.tp||'—',
+    mt5Amount(d.profit),mt5Amount(d.commission),mt5Amount(d.swap),mt5Amount(d.fee),mt5Amount(net)];
+   vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'—');if(i===15)td.className=cls(net);tr.appendChild(td)});
+   body.appendChild(tr);
+  }
+  $('mt5Empty').classList.toggle('hide',rows.length>0);
+  $('mt5Page').textContent=mt5Total?('Showing '+(page*MT5_PAGE_SIZE+1)+'–'+(page*MT5_PAGE_SIZE+rows.length)+' of '+mt5Total):'0 deals';
+  $('mt5Prev').disabled=page===0;$('mt5Next').disabled=(page+1)*MT5_PAGE_SIZE>=mt5Total;
+ }catch(e){
+  if(request===mt5Request&&uid===owner)$('mt5Status').textContent='MT5 load failed: '+(e.message||'Unknown error')+'. Install the SQL migration if not already installed.';
+ }finally{if(request===mt5Request)$('mt5Refresh').disabled=false}
+}
+$('mt5Refresh').onclick=()=>refreshMt5(0);
+$('mt5Prev').onclick=()=>refreshMt5(Math.max(0,mt5PageIndex-1));
+$('mt5Next').onclick=()=>refreshMt5(mt5PageIndex+1);
+$('mt5Setup').onclick=()=>{if(!uid)return;mt5ClearToken();$('mt5Dialog').showModal()};
+$('mt5Close').onclick=()=>$('mt5Dialog').close();
+$('mt5Dialog').addEventListener('close',mt5ClearToken);
+async function mt5ChangeToken(revoke){
+ if(!uid||!sb)return;
+ if(!confirm(revoke?'Revoke MT5 sync access? Existing deals are kept.':'Generate a new token? Any previous token will stop working.'))return;
+ const owner=uid;
+ $('mt5Generate').disabled=true;$('mt5Revoke').disabled=true;
+ mt5ClearToken();$('mt5TokenStatus').textContent='Saving…';
+ try{
+  const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  const token=revoke?null:hex(crypto.getRandomValues(new Uint8Array(32)));
+  const hash=token?hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))):null;
+  const {error}=await sb.rpc('mt5_set_token',{p_hash:hash});if(error)throw error;
+  if(uid!==owner||!$('mt5Dialog').open)return;
+  if(token){$('mt5Token').value=token;$('mt5TokenArea').classList.remove('hide')}
+  $('mt5TokenStatus').textContent=revoke?'Token revoked.':'Token generated. Copy and keep it private.';
+ }catch(e){if(uid===owner)$('mt5TokenStatus').textContent='Failed: '+(e.message||'Unknown error')}
+ finally{$('mt5Generate').disabled=false;$('mt5Revoke').disabled=false}
+}
+$('mt5Generate').onclick=()=>mt5ChangeToken(false);
+$('mt5Revoke').onclick=()=>mt5ChangeToken(true);
+$('mt5Copy').onclick=async()=>{
+ const token=$('mt5Token').value;if(!token)return;
+ try{await navigator.clipboard.writeText(token);$('mt5TokenStatus').textContent='Copied. Keep it private.'}
+ catch(e){$('mt5Token').select();$('mt5TokenStatus').textContent='Copy the selected token manually.'}
+};
+
+resetMt5();
 render();
 init();
 </script>
