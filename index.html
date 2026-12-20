@@ -209,7 +209,7 @@ textarea{min-height:90px;resize:vertical}
 <script>
 const $=id=>document.getElementById(id);
 let S={start:null,goal:null,trades:[]},editId=null,imgData=[],existingImages=[],sb,uid;
-const SB_URL='',SB_KEY='';
+const SB_URL='https://waugxcgpnkmylxlmjxgj.supabase.co',SB_KEY='sb_publishable_aCgprHWIbwqgd__Shgl7cQ_UlLyc2z0';
 const cfg=()=>{try{return{url:SB_URL||localStorage.getItem('sbUrl'),key:SB_KEY||localStorage.getItem('sbKey')}}catch(e){return{}}};
 const money=(n,plus=false)=>(plus&&n>0?'+':'')+(n<0?'−':'')+'$'+Math.abs(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const cls=n=>n>0?'pos':n<0?'neg':'';
