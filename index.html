@@ -98,7 +98,7 @@ nav{max-width:100%;flex-wrap:wrap}
 .mt5-token{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mt5-token input{flex:1;min-width:160px;font-family:monospace}
 .mt5-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:14px}
-#mt5 table{min-width:1350px}
+#mt5 table{min-width:760px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:600px){nav button{padding:9px 15px}}
 </style>
@@ -173,15 +173,15 @@ nav{max-width:100%;flex-wrap:wrap}
   <div class="card hero"><div class="lbl">MT5 Balance · Last sync</div><div class="big" id="mt5Balance">—</div><div class="lbl" id="mt5Currency">Account currency</div></div>
   <div class="card"><div class="lbl">MT5 Equity · Last sync</div><div class="big" id="mt5Equity">—</div></div>
   <div class="card"><div class="lbl">Buy/Sell Deal P/L incl. costs</div><div class="big" id="mt5Net">—</div><div class="hint">Excludes other balance operations</div></div>
-  <div class="card"><div class="lbl">Imported Deals</div><div class="big" id="mt5Count">—</div><div class="hint" id="mt5Other"></div></div>
+  <div class="card"><div class="lbl">Displayed Deals</div><div class="big" id="mt5Count">—</div><div class="hint" id="mt5Other"></div></div>
  </div>
  <div class="card scroll">
-  <div class="hint" style="margin-bottom:10px">MT5 deals, including partial closes and balance operations. Broker server time. Separate from manually logged trades.</div>
+  <div class="hint" style="margin-bottom:10px">Closed deals (OUT) and positive deposits only. Net includes costs recorded on each deal. Separate from manually logged trades.</div>
   <table>
-   <thead><tr><th>Broker time</th><th>Ticket</th><th>Position</th><th>Pair</th><th>Deal type</th><th>Entry</th><th>Reason</th><th>Volume</th><th>Price</th><th>SL</th><th>TP</th><th>Profit</th><th>Commission</th><th>Swap</th><th>Fee</th><th>Net</th></tr></thead>
+   <thead><tr><th>Pair</th><th>Deal Type</th><th>Volume</th><th>Price</th><th>SL</th><th>TP</th><th>Profit</th><th>Net</th></tr></thead>
    <tbody id="mt5Rows"></tbody>
   </table>
-  <div id="mt5Empty" class="empty">Run the MT5 sync script to import your history.</div>
+  <div id="mt5Empty" class="empty">No OUT deals or deposits to display. Run the MT5 sync script to import your history.</div>
   <div class="mt5-footer"><span id="mt5Page" class="hint"></span><div class="actions"><button class="btn ghost sm" id="mt5Prev">Previous</button><button class="btn ghost sm" id="mt5Next">Next</button></div></div>
  </div>
 </div>
@@ -756,8 +756,8 @@ async function refreshMt5(page=0){
   const [a,b,c]=await Promise.all([
    sb.from('mt5_sync_accounts').select('account_login,broker_server,currency,balance,equity,last_synced_at').eq('user_id',owner).maybeSingle(),
    sb.rpc('mt5_deal_summary'),
-   sb.from('mt5_sync_deals').select('ticket,position_id,broker_time,symbol,deal_type,entry_type,reason,volume,price,sl,tp,profit,commission,swap,fee')
-    .eq('user_id',owner).order('time_msc',{ascending:false}).order('ticket',{ascending:false}).range(page*MT5_PAGE_SIZE,(page+1)*MT5_PAGE_SIZE-1)
+   sb.from('mt5_sync_deals').select('ticket,symbol,deal_type,entry_type,volume,price,sl,tp,profit,commission,swap,fee',{count:'exact'})
+    .eq('user_id',owner).or('and(deal_type.in.(DEAL_TYPE_BUY,DEAL_TYPE_SELL),entry_type.eq.DEAL_ENTRY_OUT),and(deal_type.eq.DEAL_TYPE_BALANCE,profit.gt.0)').order('time_msc',{ascending:false}).order('ticket',{ascending:false}).range(page*MT5_PAGE_SIZE,(page+1)*MT5_PAGE_SIZE-1)
   ]);
   if(request!==mt5Request||uid!==owner)return;
   if(a.error)throw a.error;if(b.error)throw b.error;if(c.error)throw c.error;
@@ -770,19 +770,18 @@ async function refreshMt5(page=0){
   $('mt5Currency').textContent=mt5Cur||'Account currency';
   $('mt5Net').textContent=mt5Amount(stats.trade_net);
   $('mt5Net').className='big '+cls(Number(stats.trade_net||0));
-  mt5Total=Number(stats.deal_count||0);mt5PageIndex=page;
+  mt5Total=Number(c.count||0);mt5PageIndex=page;
   $('mt5Count').textContent=mt5Total.toLocaleString();
-  $('mt5Other').textContent='Exit deals: '+Number(stats.exit_deals||0).toLocaleString()+' · Other net: '+mt5Amount(stats.other_net);
+  $('mt5Other').textContent='OUT deals and deposits only';
   const rows=c.data||[];
   const body=$('mt5Rows');body.replaceChildren();
   for(const d of rows){
    const tr=document.createElement('tr');
    const net=Number(d.profit)+Number(d.commission)+Number(d.swap)+Number(d.fee);
-   const tradeSide=d.deal_type==='DEAL_TYPE_BUY'||d.deal_type==='DEAL_TYPE_SELL';
-   const vals=[d.broker_time,d.ticket,d.position_id,d.symbol||'—',mt5Short(d.deal_type,'DEAL_TYPE_'),
-    tradeSide?mt5Short(d.entry_type,'DEAL_ENTRY_'):'—',mt5Short(d.reason,'DEAL_REASON_'),d.volume,d.price,d.sl||'—',d.tp||'—',
-    mt5Amount(d.profit),mt5Amount(d.commission),mt5Amount(d.swap),mt5Amount(d.fee),mt5Amount(net)];
-   vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'—');if(i===15)td.className=cls(net);tr.appendChild(td)});
+   const deposit=d.deal_type==='DEAL_TYPE_BALANCE';
+   const vals=[deposit?'—':d.symbol||'—',deposit?'Deposit':mt5Short(d.deal_type,'DEAL_TYPE_'),
+    deposit?'—':d.volume,deposit?'—':d.price,deposit?'—':d.sl||'—',deposit?'—':d.tp||'—',mt5Amount(d.profit),mt5Amount(net)];
+   vals.forEach((v,i)=>{const td=document.createElement('td');td.textContent=String(v??'—');if(i===6||i===7)td.className=cls(i===6?Number(d.profit):net);tr.appendChild(td)});
    body.appendChild(tr);
   }
   $('mt5Empty').classList.toggle('hide',rows.length>0);
