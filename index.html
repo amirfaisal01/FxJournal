@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FJournal</title>
+<title>Forex Journal</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="FJournal">
+<meta name="apple-mobile-web-app-title" content="Forex Journal">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -271,6 +271,17 @@ body.period-pending #finance .finance-content{visibility:hidden}
 .finance-debt-manager details .debt-list{margin-top:10px}
 @supports (grid-template-rows:subgrid){@media(min-width:651px){.finance-grid{grid-template-rows:repeat(5,auto);row-gap:14px;align-items:stretch}.finance-grid>.finance-card{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:14px;align-content:start}}}
 @media(max-width:650px){.finance-card,.finance-debt-manager{padding:16px}.finance-debt-manager .debt-add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.finance-debt-manager .debt-add .btn{grid-column:1/-1}.debt-paid-period{text-align:left}.finance-save-row .btn{flex:1}.finance-debt-manager .debt-row>div:first-child{flex-basis:100%}.finance-debt-manager .debt-row .actions{width:100%}.finance-debt-manager .debt-row .actions .btn{flex:1}}
+/* Calendar: clearly distinguish selected-day, running and monthly P/L. */
+#monthNet{display:block;margin:12px 0 15px;padding:0;border:0}
+.calendar-summary-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.calendar-summary-head strong{font-size:14px}.calendar-summary-head .hint{margin:0}
+.calendar-summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.calendar-summary-item{display:flex;flex-direction:column;gap:5px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fcfaf7}
+.calendar-summary-item .lbl{font-size:10px;letter-spacing:.7px}
+.calendar-summary-item b{font-size:clamp(14px,1.5vw,19px);line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.calendar-summary-item .hint{margin:0;font-size:10px;line-height:1.35}
+@media(max-width:850px){.calendar-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:500px){.calendar-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-summary-item{padding:10px}.calendar-summary-item:nth-child(3){grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -1039,11 +1050,43 @@ function drawGrowth(points){
 }
 function brokerDay(d){const m=String(d.broker_time||'').match(/^(\d{4})[.\/-](\d{2})[.\/-](\d{2})/);return m?m.slice(1).join('-'):''}
 function calendarKey(y,m,d){return String(y).padStart(4,'0')+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function calendarTotals(groups,scope,monthGroups,cutoff){
+ return {
+  profit:sum(scope,g=>Math.max(0,g.net)),
+  loss:sum(scope,g=>Math.min(0,g.net)),
+  net:sum(scope,g=>g.net),
+  cumulative:sum(groups.filter(g=>{const day=brokerDay(g);return day&&day<=cutoff}),g=>g.net),
+  monthly:sum(monthGroups,g=>g.net)
+ };
+}
 function renderCalendar(groups){
  const dates=new Map();for(const g of groups){const day=brokerDay(g);if(day){if(!dates.has(day))dates.set(day,[]);dates.get(day).push(g)}}
  if(!calendarMonth){const last=groups.map(brokerDay).find(Boolean)||activeRange.from;const now=new Date();calendarMonth=last?new Date(Number(last.slice(0,4)),Number(last.slice(5,7))-1,1):new Date(now.getFullYear(),now.getMonth(),1);selectedDay=last||''}
  const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),prefix=calendarKey(y,m,1).slice(0,7),monthGroups=groups.filter(g=>brokerDay(g).startsWith(prefix));$('monthLabel').textContent=calendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});
- const mn=$('monthNet'),net=sum(monthGroups,g=>g.net),wins=sum(monthGroups,g=>Math.max(0,g.net)),losses=sum(monthGroups,g=>Math.min(0,g.net));const signed=n=>(n>0?'+':'')+mt5Amount(n);const totals=el('div');totals.append(el('div','Profit: '+signed(wins),'pos'),el('div','Loss: '+signed(losses),'neg'));const cutoff=calendarKey(y,m,new Date(y,m+1,0).getDate()),overall=sum(groups.filter(g=>{const day=brokerDay(g);return day&&day<=cutoff}),g=>g.net),overallRow=el('div',null,'calendar-overall');overallRow.append(el('div','Total Profit/Loss (cumulative)','hint'),el('b',signed(overall),cls(overall)));overallRow.title='Filtered history through '+cutoff+' (inclusive)';totals.append(overallRow);const netBox=el('div');netBox.append(el('div','Monthly Net P/L','hint'),el('b',signed(net),cls(net)));mn.replaceChildren(totals,netBox);mn.title=monthGroups.length+' closed groups in selected date range';
+ const mn=$('monthNet'),lastDay=calendarKey(y,m,new Date(y,m+1,0).getDate());
+ // Daily figures use the same closed groups as the clicked calendar cell.
+ // With no selection show the whole displayed month; cumulative is filtered
+ // history through the selected day (or month end). Monthly net is full month.
+ const daySelected=!!selectedDay&&selectedDay.startsWith(prefix+'-')&&(!activeRange.from||(selectedDay>=activeRange.from&&selectedDay<=activeRange.to));
+ const scope=daySelected?(dates.get(selectedDay)||[]):monthGroups;
+ const cutoff=daySelected?selectedDay:lastDay;
+ const figures=calendarTotals(groups,scope,monthGroups,cutoff);
+ const signed=n=>(n>0?'+':'')+mt5Amount(n);
+ const header=el('div',null,'calendar-summary-head');
+ header.append(el('strong',daySelected?new Date(y,m,Number(selectedDay.slice(-2))).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):calendarMonth.toLocaleDateString('en-GB',{month:'long',year:'numeric'})),el('span',scope.length+' closed trade'+(scope.length===1?'':'s'),'hint'));
+ const metrics=el('div',null,'calendar-summary-grid');
+ function item(label,n,detail){
+  const card=el('div',null,'calendar-summary-item');
+  card.append(el('span',label,'lbl'),el('b',signed(n),cls(n)));
+  if(detail)card.append(el('span',detail,'hint'));
+  metrics.append(card);
+ }
+ item('Profit',figures.profit,daySelected?'Selected day':'Selected month');
+ item('Loss',figures.loss,daySelected?'Selected day':'Selected month');
+ item(daySelected?'Daily Net P/L':'Net P/L',figures.net,daySelected?'Selected day':'Selected month');
+ item('Total P/L (cumulative)',figures.cumulative,'Filtered history through '+new Date(y,m,Number(cutoff.slice(-2))).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}));
+ item('Monthly Net P/L',figures.monthly,'Whole displayed month');
+ mn.replaceChildren(header,metrics);mn.title='Figures follow the selected global date filter';
  const root=$('calendarGrid');root.replaceChildren();for(const d of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])root.append(el('div',d,'cal-label'));
  for(let i=0;i<(new Date(y,m,1).getDay()+6)%7;i++)root.append(el('div'));
  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const key=calendarKey(y,m,d),gs=dates.get(key)||[],n=sum(gs,g=>g.net),b=el('button',null,'cal-day '+(gs.length?(n>eps?'gain':n< -eps?'loss':''):'')+(key===selectedDay?' active':''));b.type='button';b.disabled=!!activeRange.from&&(key<activeRange.from||key>activeRange.to);b.setAttribute('aria-pressed',String(key===selectedDay));b.setAttribute('aria-label',key+', '+gs.length+' groups, '+mt5Amount(n));b.append(el('strong',String(d)));if(gs.length)b.append(el('small',(n<0?'−':n>0?'+':'')+(mt5Amount(0).includes('USD')?'$':'')+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+(mt5Amount(0).includes('USD')?'':' '+mt5Amount(0).replace(/[0-9.,\s]/g,'')),cls(n)),el('small',gs.length+' trade'+(gs.length===1?'':'s')));b.onclick=()=>{selectedDay=key;renderCalendar(groups);v4Render(groups)};root.append(b)}
